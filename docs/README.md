@@ -50,22 +50,8 @@ Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
 
 ## Documentation builds
 
-Run `bun install --frozen-lockfile` and `bun run dev` from `docs-site/` with
-Node.js 26 and Bun 1.3.14. Astro serves the site under `/devtools/`.
-To try full-text search locally, run `bun run build` followed by
-`bun run preview`.
-
-The site reads guides from the `getting-started`, `user-guide`, `development`,
-and `troubleshooting` directories at build time. Edit the Markdown files in
-those directories when updating a guide.
-
-To generate a local Rust API reference, build the frontend assets first, then
-run rustdoc for the Tauri library from the repository root:
-
-```sh
-(cd frontend && bun install --frozen-lockfile && bun run --bun build:tauri)
-cargo doc --locked --no-deps --lib --manifest-path src-tauri/Cargo.toml --open
-```
+- [Documentation website](development/documentation-website.md) — edit, preview, and publish the guides.
+- [Rust API reference](development/rust-api-reference.md) — generate and browse Rust documentation locally.
 
 ## License
 
