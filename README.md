@@ -56,7 +56,7 @@ see [BUILD.md](BUILD.md).
 - [Development Architecture](docs/development/architecture.md)
 - [Contributing](CONTRIBUTING.md)
 - [Migration completion report](docs/migration/completion-report.md)
-- [Rust API documentation](https://LotusAndCompany.github.io/devtools/)
+- [Documentation website](https://LotusAndCompany.github.io/devtools/)
 
 ## License
 

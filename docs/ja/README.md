@@ -46,6 +46,7 @@ Xcode ArchiveとApp Store Connectへのアップロード手順は[macos/README.
 
 ## ドキュメント
 
+- [ドキュメントサイト（英語）](https://LotusAndCompany.github.io/devtools/)
 - [ドキュメント一覧](../README.md)
 - [ユーザーガイド](../user-guide/overview.md)
 - [開発アーキテクチャ](../development/architecture.md)

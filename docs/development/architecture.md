@@ -32,7 +32,8 @@ styling conventions.
 Rust command registration and application setup are in
 `src-tauri/src/lib.rs`; feature operations are in `src-tauri/src/m5.rs`.
 The shared contract parity check compares the TypeScript operation contract
-with the Rust registry.
+with the Rust registry. See the [Tauri native bridge](native-bridge.md) for
+the request and event lifecycle.
 
 ## Data and security
 

@@ -151,7 +151,6 @@ INSERT INTO users (name, email) VALUES ('John Doe', 'john@example.com');
 
 1. **SQLite**: Verify the file path exists and the file is a valid SQLite database
 2. **MySQL/PostgreSQL**: Check hostname, credentials, and that the server is running
-3. **Driver not found**: Ensure the Qt SQL driver plugin is installed for your database type
 
 ### No Tables Shown
 
@@ -167,7 +166,8 @@ INSERT INTO users (name, email) VALUES ('John Doe', 'john@example.com');
 
 ### Database Type Not Supported
 
-If you see "Database type not supported", the selected database driver may not be available in your Qt installation. Check the [Installation Guide](../getting-started/installation.md) for required dependencies.
+DevTools supports SQLite, MySQL, and PostgreSQL. Check that the selected
+connection type matches your database.
 
 ## Related Documentation
 

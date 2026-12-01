@@ -1,5 +1,7 @@
 # DevTools Documentation
 
+Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
+
 ## Getting started
 
 - [Installation](getting-started/installation.md) — install, update, back up,
@@ -26,6 +28,7 @@
 ## Development
 
 - [Architecture](development/architecture.md)
+- [Tauri native bridge](development/native-bridge.md)
 - [Coding standards](development/coding-standards.md)
 - [UI development](development/ui-development.md)
 - [Adding a tool](development/adding-new-tools.md)
@@ -45,10 +48,24 @@
 - [Common issues](troubleshooting/common-issues.md)
 - [FAQ](troubleshooting/faq.md)
 
-## API reference
+## Documentation builds
 
-The Rust API reference is generated from `src-tauri/` by the documentation
-workflow: [Rust API docs](https://LotusAndCompany.github.io/devtools/).
+Run `bun install --frozen-lockfile` and `bun run dev` from `docs-site/` with
+Node.js 26 and Bun 1.3.14. Astro serves the site under `/devtools/`.
+To try full-text search locally, run `bun run build` followed by
+`bun run preview`.
+
+The site reads guides from the `getting-started`, `user-guide`, `development`,
+and `troubleshooting` directories at build time. Edit the Markdown files in
+those directories when updating a guide.
+
+To generate a local Rust API reference, build the frontend assets first, then
+run rustdoc for the Tauri library from the repository root:
+
+```sh
+(cd frontend && bun install --frozen-lockfile && bun run --bun build:tauri)
+cargo doc --locked --no-deps --lib --manifest-path src-tauri/Cargo.toml --open
+```
 
 ## License
 
