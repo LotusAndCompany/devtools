@@ -43,14 +43,14 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ~~~
 
-frontend/で実行します。
+Vitest の実行に必要な Node.js 26 を `PATH` に追加し、`frontend/` で実行します。
 
 ~~~bash
 bun install --frozen-lockfile
 bun run lint
 bun run format:check
 bun run --bun typecheck
-bun run --bun test
+bun run test
 bun run --bun build
 ~~~
 
