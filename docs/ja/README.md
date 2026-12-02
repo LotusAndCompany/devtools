@@ -2,8 +2,9 @@
 
 [English README](../../README.md)
 
-開発者向けのデスクトップツール集です。Tauri 2、Rust、shadcn/ui と
-Base UI を使った React/TypeScript UI で構成し、WebKit は macOS が提供します。
+DevTools は開発者向けのデスクトップツール集です。Tauri 2 と Rust が
+ネイティブ処理を担い、画面には React、TypeScript、shadcn/ui、Base UI を使います。
+WebKit は macOS が提供します。
 
 ## 機能
 
@@ -22,8 +23,6 @@ Base UI を使った React/TypeScript UI で構成し、WebKit は macOS が提�
 - Xcode Command Line Tools
 - Rust 1.100.0（rustfmt、clippyを含む）
 - Bun 1.3.14
-
-Qt、CMake、vcpkg、QWebChannel、FFI、Sidecarには依存しません。
 
 ## クイックスタート
 
@@ -51,10 +50,10 @@ Xcode ArchiveとApp Store Connectへのアップロード手順は[macos/README.
 - [ユーザーガイド](../user-guide/overview.md)
 - [開発アーキテクチャ](../development/architecture.md)
 - [貢献ガイド](CONTRIBUTING.md)
-- [移行完了レポート](../migration/completion-report.md)
 
 ## ライセンス
 
-DevToolsのソースコードはApache License 2.0です。Rustとフロントエンドの依存関係は
-それぞれのlockfileで管理します。公開前にRelease担当者が依存ライセンスを確認します。
-M6の確認状況は[移行完了レポート](../migration/completion-report.md)を参照してください。
+DevToolsのソースコードにはApache License 2.0が適用されます。
+Rustとフロントエンドの依存関係は、それぞれのロックファイルで管理します。
+リリース担当者は公開前に依存パッケージのライセンスを確認します。
+[ライセンス確認記録](../licensing-review.md)と[第三者ライセンス表記](../../THIRD-PARTY-NOTICES.md)を参照してください。

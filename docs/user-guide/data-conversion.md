@@ -145,7 +145,7 @@ DevTools validates syntax before conversion:
 
 ## Use Cases
 
-### Configuration Migration
+### Convert a Configuration File
 
 Convert configuration files between formats:
 ```

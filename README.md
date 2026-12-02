@@ -3,7 +3,8 @@
 [日本語版 README](docs/ja/README.md)
 
 A desktop collection of developer utilities. The application uses Tauri 2, a
-Rust backend, and a React/TypeScript frontend. macOS supplies WebKit.
+Rust backend, and a React/TypeScript frontend built with shadcn/ui and Base UI.
+macOS supplies WebKit.
 
 ## Features
 
@@ -22,9 +23,6 @@ Rust backend, and a React/TypeScript frontend. macOS supplies WebKit.
 - Xcode Command Line Tools
 - Rust 1.100.0 with rustfmt and clippy
 - Bun 1.3.14
-
-The app build no longer uses Qt, CMake, the vcpkg package manager,
-QWebChannel, an FFI bridge, or sidecar processes.
 
 ## Quick Start
 
@@ -55,7 +53,6 @@ see [BUILD.md](BUILD.md).
 - [User Guide](docs/user-guide/overview.md)
 - [Development Architecture](docs/development/architecture.md)
 - [Contributing](CONTRIBUTING.md)
-- [Migration completion report](docs/migration/completion-report.md)
 - [Documentation website](https://LotusAndCompany.github.io/devtools/)
 
 ## License
@@ -63,8 +60,7 @@ see [BUILD.md](BUILD.md).
 DevTools is licensed under Apache License 2.0; see [LICENSE](LICENSE). Rust and
 frontend dependencies are recorded in src-tauri/Cargo.lock and frontend/bun.lock.
 The release maintainer reviews those dependency licenses before publishing;
-the M6 inventory and verification status are in the
-[migration completion report](docs/migration/completion-report.md).
+see the [licensing review](docs/licensing-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ---
 

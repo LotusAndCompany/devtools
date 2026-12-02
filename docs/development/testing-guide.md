@@ -26,13 +26,11 @@ bun run --bun build
 ~~~
 
 The bridge contract parity test checks the shared TypeScript operations against
-the Rust command registry. Shared request, database, image, and migration cases
-belong in `tests/fixtures/`; keep credentials and real user data out of them.
+the Rust command registry. Keep shared test fixtures in `tests/fixtures/`
+and use synthetic data.
 
-## Data migration and release checks
+## Persistence
 
-Migration changes need evidence for a fresh profile, legacy input, malformed or
-partial input, retry, backup restoration, and preservation of the source.
-Before an App Store release, follow the clean-install, update, recovery,
-uninstallation, App Store Connect archive, and dependency-license checks in
-the [completion report](../migration/completion-report.md).
+Test with both a fresh profile and existing data. Cover invalid input,
+interrupted writes, retries, backup restoration, and preservation of saved data.
+Before release, follow the [archive and release checks](../../macos/README.md#before-uploading-an-archive).

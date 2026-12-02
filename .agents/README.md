@@ -13,8 +13,7 @@ Rules use Markdown with a small front matter block:
 ```yaml
 ---
 paths:
-  - "**/*.cpp"
-  - "**/*.h"
+  - "src-tauri/src/**/*.rs"
 ---
 ```
 

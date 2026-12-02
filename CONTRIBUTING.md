@@ -20,9 +20,8 @@ bun run tauri:dev
 ~~~
 
 Before opening a pull request, run the checks listed in [BUILD.md](BUILD.md).
-For changes to saved settings or migration, cover clean install, legacy import,
-failure, retry, and source preservation. Do not add real user data or secrets
-to tests and fixtures.
+For changes to persistence, follow the [testing guide](docs/development/testing-guide.md#persistence).
+Keep real user data and secrets out of tests and fixtures.
 
 ## Code and documentation
 
@@ -33,7 +32,7 @@ to tests and fixtures.
 - Keep visible UI copy in English and Japanese using the shared localization
   helper.
 - Update existing Japanese mirrors when the matching English document changes.
-- Do not add Qt, CMake, vcpkg, WKWebView adapters, or sidecars to the app.
+- Route native operations through the Tauri bridge.
 - Do not edit generated build outputs or bundled vendor code.
 - Use the Pencil editor for `.pen` files; do not edit them as text.
 
@@ -49,5 +48,4 @@ attribution to commits, pull requests, or issues.
 Public releases are distributed through the Mac App Store. Create an archive
 with the shared Xcode scheme and upload it to App Store Connect; use TestFlight
 for beta distribution and submit the release for App Review. See
-[macos/README.md](macos/README.md) and the
-[release checks](docs/migration/completion-report.md#license-gate).
+[macos/README.md](macos/README.md) for the archive and release checks.

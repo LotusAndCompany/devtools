@@ -19,10 +19,9 @@ bun install --frozen-lockfile
 bun run tauri:dev
 ~~~
 
-プルリクエストの前に[ビルド手順](../../BUILD.md)の確認を実行してください。
-設定や移行を変更する場合は、新規起動、旧データの取り込み、失敗、再試行、
-元データの保持を確認します。テストやfixtureに実ユーザーデータや秘密情報を
-含めないでください。
+プルリクエストを作成する前に、[ビルド手順](../../BUILD.md)に記載のテストとチェックを実行してください。
+データの保存処理を変更する場合は、[テストガイド](../development/testing-guide.md#persistence)に沿って確認してください。
+テストやフィクスチャに実際のユーザーデータや秘密情報を含めないでください。
 
 ## コードとドキュメント
 
@@ -31,7 +30,7 @@ bun run tauri:dev
   対応関係の確認を更新します。
 - 画面に表示する文言は共通のローカライズ関数を使い、英語と日本語を用意します。
 - 英語版に対応する日本語版がある場合は、両方を更新します。
-- Qt、CMake、vcpkg、WKWebView用アダプター、sidecarを追加しないでください。
+- ネイティブ処理の呼び出しにはTauriブリッジを使います。
 - 生成物や同梱ベンダーコードを直接編集しないでください。
 - `.pen` ファイルはPencilエディターで扱い、テキストとして編集しないでください。
 
@@ -45,5 +44,5 @@ bun run tauri:dev
 
 公開版はMac App Storeから配布します。共有Xcodeスキームでアーカイブを作成し、
 App Store Connectへアップロードします。ベータ配布にはTestFlightを使い、公開時は
-App Reviewへ提出します。手順は[macos/README.md](../../macos/README.md)と
-[リリース前の確認](../migration/completion-report.md#license-gate)を参照してください。
+App Reviewへ提出します。アーカイブ手順とリリース前の確認項目は
+[macos/README.md](../../macos/README.md)を参照してください。

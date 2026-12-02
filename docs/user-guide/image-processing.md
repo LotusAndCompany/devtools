@@ -50,10 +50,8 @@ The change is applied when you click the preview.
 
 ## Supported formats
 
-The **Open image** dialog filters PNG, JPEG, BMP, GIF, and WebP files. The
-application also accepts image formats supported by the installed Qt image
-plugins. The save dialog uses the format indicated by the filename extension;
-PNG preserves transparency, while JPEG does not.
+The editor opens and saves PNG, JPEG, BMP, GIF, and WebP files. The filename
+extension determines the save format. Choose PNG to preserve transparency.
 
 ## Related Documentation
 

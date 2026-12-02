@@ -4,7 +4,7 @@
 /src-tauri/target/
 /src-tauri/gen/schemas/
 
-# Existing local build artifacts from the retired Qt build
+# Local build artifacts
 /build*/
 /vcpkg_installed/
 /.qtcreator/
