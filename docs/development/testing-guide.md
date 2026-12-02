@@ -13,14 +13,15 @@ cargo test --manifest-path src-tauri/Cargo.toml --locked
 
 ## Frontend
 
-Vitest tests live beside the React feature or bridge code. From `frontend/`:
+Vitest tests live beside the React feature or bridge code. Run these commands
+from `frontend/` with Node.js 26 available on `PATH` for Vitest:
 
 ~~~sh
 bun install --frozen-lockfile
 bun run lint
 bun run format:check
 bun run --bun typecheck
-bun run --bun test
+bun run test
 bun run --bun build
 ~~~
 

@@ -43,14 +43,14 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ~~~
 
-From frontend/:
+From `frontend/` with Node.js 26 available on `PATH` for Vitest:
 
 ~~~bash
 bun install --frozen-lockfile
 bun run lint
 bun run format:check
 bun run --bun typecheck
-bun run --bun test
+bun run test
 bun run --bun build
 ~~~
 

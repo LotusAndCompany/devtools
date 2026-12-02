@@ -11,7 +11,7 @@ paths:
   src-tauri/src/; run them with
   cargo test --manifest-path src-tauri/Cargo.toml --locked.
 - Frontend tests live beside the React feature or bridge code and use Vitest
-  with Testing Library. Run them from frontend/ with bun run --bun test.
+  with Testing Library. Run them from frontend/ with bun run test and Node.js 26 on PATH.
 - Use tests/fixtures/ for shared request, image, database, and migration
   data. Never include real credentials or user data in fixtures.
 - Keep bridge contract parity checks between the TypeScript contract and Rust

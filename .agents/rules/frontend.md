@@ -36,6 +36,6 @@ paths:
 - Keep bridge operations typed through the shared contract and use the shared
   Effect runner for asynchronous UI operations.
 - Run bun run lint, bun run format:check, bun run --bun typecheck,
-  bun run --bun test, and bun run --bun build from frontend/ after
-  frontend changes.
+  bun run test, and bun run --bun build from frontend/ after frontend changes.
+  Vitest runs on Node.js 26.
 - Keep frontend imports and shadcn output paths rooted at @/.
