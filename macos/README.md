@@ -23,8 +23,9 @@ Connect to upload the archive.
 1. Review the locked dependencies against the bundled [third-party notices](../THIRD-PARTY-NOTICES.md).
    If either lockfile has changed, recheck the dependency inventory and notice
    text. See the [licensing review](../docs/licensing-review.md) for the review scope.
-2. Check that the archive contains the current license and notice files. Open
-   the archived app and verify that its About dialog displays both documents.
+2. Check that the archived app contains the current `THIRD-PARTY-NOTICES.md`
+   in its resources. Open the app and verify that About displays the
+   application license and third-party notices.
 3. In a test macOS profile, verify clean installation, update with existing data,
    recovery from a backup, and uninstallation. Follow the
    [installation and recovery guide](../docs/getting-started/installation.md).

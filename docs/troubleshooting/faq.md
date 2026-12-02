@@ -16,6 +16,6 @@ There is no in-app updater. Keep the app data folder when updating.
 
 ## Where are settings and templates stored?
 
-The app stores them under
-`~/Library/Application Support/com.lotusandcompanyinc.dev-tools`. Back up this
-folder before upgrades or recovery.
+DevTools stores them in its Application Support folder. See
+[App data locations](../getting-started/installation.md#app-data-locations) for
+the path for your build.

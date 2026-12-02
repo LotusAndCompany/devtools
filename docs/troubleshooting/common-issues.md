@@ -20,6 +20,14 @@ signature used for App Store releases. Install the supported public version
 from the [Mac App Store](https://apps.apple.com/jp/app/devtools/id6736692957?mt=12).
 Do not bypass macOS security prompts for an unverified build.
 
+## DevTools fails to start while importing settings
+
+Keep the source settings file and any backup created by the app. If you need
+to restore your app data, see
+[Backup and recovery](../getting-started/installation.md#backup-and-recovery).
+If the issue persists, report the error message and macOS version. Keep settings
+files, database passwords, and connection details out of the report.
+
 ## Database connection fails
 
 For MySQL or PostgreSQL, check the server address, port, database name, and

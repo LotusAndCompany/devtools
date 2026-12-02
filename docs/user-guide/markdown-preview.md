@@ -46,7 +46,8 @@ HTML before displaying it in the preview. Supported syntax includes:
 | Code blocks | ` ```lang ` fenced blocks |
 | Blockquote | `> text` |
 
-The renderer also supports tables, footnotes, strikethrough, and task lists.
+The renderer also supports tables and strikethrough. Footnote text renders
+without working jump links, and task items render without checkboxes.
 
 ### File Operations
 

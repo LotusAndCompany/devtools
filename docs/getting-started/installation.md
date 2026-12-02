@@ -11,20 +11,26 @@ Install DevTools from the
 
 ## Update
 
-Install available updates through the Mac App Store. The app keeps its
-settings, connection history, and phrase templates in Application Support.
+Install available updates through the Mac App Store.
+
+## App data locations
+
+DevTools stores its settings, connection history, and phrase templates in
+Application Support. The folder depends on how you run the app:
+
+- Mac App Store and TestFlight:
+  `~/Library/Containers/com.lotusandcompanyinc.dev-tools/Data/Library/Application Support/com.lotusandcompanyinc.dev-tools`
+- Local development and local Tauri builds:
+  `~/Library/Application Support/com.lotusandcompanyinc.dev-tools`
 
 ## Backup and recovery
 
-Quit the app and copy
-`~/Library/Application Support/com.lotusandcompanyinc.dev-tools` to a safe
-location before an update. To restore your app data, quit DevTools and restore
-that directory from the backup.
+Before updating, quit DevTools and copy the app data folder for your build to a
+safe location. To recover, quit DevTools and restore the backup to the same
+location.
 
 ## Uninstall
 
-Quit DevTools and move the app from Applications to Trash. To remove app settings
-and templates as well, separately remove
-`~/Library/Application Support/com.lotusandcompanyinc.dev-tools` after taking any
-needed backup. User-selected files and external databases are not removed by
-uninstalling DevTools.
+Quit DevTools and move the app from Applications to Trash. To remove its
+settings, connection history, and templates, back up the app data folder if you
+need it, then remove the folder for your build. User-selected files and external

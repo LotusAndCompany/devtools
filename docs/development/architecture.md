@@ -42,9 +42,10 @@ arbitrary shell command or general filesystem bridge.
 
 Tauri's app config directory holds `settings.json`, `regex-settings.json`,
 and `database-history.json`. User phrase templates live under `content/` in
-the app data directory. On macOS, both directories resolve to the app's folder
-in Application Support. See the [installation guide](../getting-started/installation.md)
-for the path and backup steps.
+the app data directory. Both directories resolve to the same Application
+Support folder for a given build. See
+[App data locations](../getting-started/installation.md#app-data-locations) for
+the paths used by the sandboxed distribution and local builds.
 
 ## Build and distribution
 
