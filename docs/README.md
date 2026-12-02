@@ -1,5 +1,7 @@
 # DevTools Documentation
 
+Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
+
 ## Getting started
 
 - [Installation](getting-started/installation.md) — install, update, back up,
@@ -26,6 +28,7 @@
 ## Development
 
 - [Architecture](development/architecture.md)
+- [Tauri native bridge](development/native-bridge.md)
 - [Coding standards](development/coding-standards.md)
 - [UI development](development/ui-development.md)
 - [Adding a tool](development/adding-new-tools.md)
@@ -45,10 +48,10 @@
 - [Common issues](troubleshooting/common-issues.md)
 - [FAQ](troubleshooting/faq.md)
 
-## API reference
+## Documentation builds
 
-The Rust API reference is generated from `src-tauri/` by the documentation
-workflow: [Rust API docs](https://LotusAndCompany.github.io/devtools/).
+- [Documentation website](development/documentation-website.md) — edit, preview, and publish the guides.
+- [Rust API reference](development/rust-api-reference.md) — generate and browse Rust documentation locally.
 
 ## License
 

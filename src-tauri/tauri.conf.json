@@ -4,9 +4,9 @@
   "version": "../frontend/package.json",
   "identifier": "com.lotusandcompanyinc.dev-tools",
   "build": {
-    "beforeDevCommand": "bun run dev:tauri",
+    "beforeDevCommand": { "script": "bun run dev:tauri", "cwd": "../frontend" },
     "devUrl": "http://127.0.0.1:5173",
-    "beforeBuildCommand": "bun run build:tauri",
+    "beforeBuildCommand": { "script": "bun run build:tauri", "cwd": "../frontend" },
     "frontendDist": "../frontend/dist"
   },
   "app": {
