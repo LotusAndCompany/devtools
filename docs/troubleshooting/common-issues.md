@@ -22,9 +22,12 @@ Do not bypass macOS security prompts for an unverified build.
 
 ## DevTools fails to start while importing settings
 
-Keep the source settings file and any backup created by the app. If you need
-to restore your app data, see
-[Backup and recovery](../getting-started/installation.md#backup-and-recovery).
+Keep the source settings file and any backup created by the app at
+`migration/qsettings-source.plist` inside its app data folder. If you have a
+known-good backup of the app data, follow
+[Backup and recovery](../getting-started/installation.md#backup-and-recovery)
+to restore it. Once you have corrected the cause of the error, reopen DevTools.
+
 If the issue persists, report the error message and macOS version. Keep settings
 files, database passwords, and connection details out of the report.
 
