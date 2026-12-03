@@ -2,25 +2,21 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     groups:
-      codeql-action:
-        patterns:
-          - "github/codeql-action/*"
       codeql-action-security:
         applies-to: security-updates
         patterns:
           - "github/codeql-action/*"
   - package-ecosystem: "bun"
     directory: "/frontend"
+    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
   - package-ecosystem: "bun"
     directory: "/docs-site"
+    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
