@@ -1,3 +1,4 @@
+import { toolPage, toolCard } from "@/shared/layout-classes";
 import { useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -110,7 +111,12 @@ export function TimestampPage({ locale, run }: ToolPageProps) {
             ),
         );
     const row = (key: keyof TimestampValues, label: string, dateTime = false) => (
-        <div className="timestamp-row" key={key}>
+        <div
+            className="grid grid-cols-[minmax(0,_1fr)_auto_auto] gap-(--space-4) items-end [&_[data-slot=field]]:min-w-0"
+            key={key}
+            role="group"
+            aria-label={label}
+        >
             <FormField label={label}>
                 {dateTime ? (
                     <DateTimeInput
@@ -150,39 +156,43 @@ export function TimestampPage({ locale, run }: ToolPageProps) {
         </div>
     );
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Timestamp Conversion", "タイムスタンプ変換")} />
-            <div className="timestamp-toolbar">
+            <div className="flex items-center justify-between gap-(--space-12) mb-(--space-12)">
                 <Button variant="outline" onClick={() => setValues(timestampValues(new Date()))}>
                     {text(locale, "Now", "現在時刻")}
                 </Button>
             </div>
-            <div className="timestamp-groups">
-                <Card role="region" className="input-card timestamp-group">
+            <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-(--space-12) max-[820px]:grid-cols-[minmax(0,_1fr)]">
+                <Card role="region" className={toolCard}>
                     <CardHeader>
                         <CardTitle>
                             {text(locale, "Unix Timestamp", "Unixタイムスタンプ")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex flex-col gap-(--space-12)">
                         {row("seconds", text(locale, "Seconds", "秒"))}
                         {row("milliseconds", text(locale, "Milliseconds", "ミリ秒"))}
                     </CardContent>
                 </Card>
-                <Card role="region" className="input-card timestamp-group">
+                <Card
+                    role="region"
+                    aria-label={text(locale, "Date & Time", "日時")}
+                    className={toolCard}
+                >
                     <CardHeader>
                         <CardTitle>{text(locale, "Date & Time", "日時")}</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex flex-col gap-(--space-12)">
                         {row("local", text(locale, "Local", "ローカル"), true)}
                         {row("utc", text(locale, "UTC", "UTC"), true)}
                     </CardContent>
                 </Card>
-                <Card role="region" className="input-card timestamp-group">
+                <Card role="region" className={toolCard}>
                     <CardHeader>
                         <CardTitle>ISO 8601</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex flex-col gap-(--space-12)">
                         {row("isoUtc", text(locale, "UTC", "UTC"))}
                         {row("isoLocal", text(locale, "Local", "ローカル"))}
                     </CardContent>

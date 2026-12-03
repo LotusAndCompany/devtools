@@ -1,3 +1,4 @@
+import { toolCard, pairedFields, buttonRow, mutedText } from "@/shared/layout-classes";
 import type { Dispatch, SetStateAction } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -67,12 +68,12 @@ export function ImageEditControls(props: ImageEditControlsProps) {
 
     return (
         <>
-            <Card role="region" className="input-card">
+            <Card role="region" className={toolCard}>
                 <CardHeader>
                     <CardTitle>{text(locale, "Resize", "サイズ変更")}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                    <FieldGroup className="form-grid two">
+                    <FieldGroup className={pairedFields}>
                         <FormField label={text(locale, "Width (px)", "幅 (px)")}>
                             <Input
                                 type="number"
@@ -132,7 +133,7 @@ export function ImageEditControls(props: ImageEditControlsProps) {
                             {text(locale, "Smooth scaling", "滑らかに拡大縮小")}
                         </FieldLabel>
                     </Field>
-                    <div className="button-row">
+                    <div className={buttonRow}>
                         <Button
                             variant="outline"
                             disabled={busy || !hasImage}
@@ -166,12 +167,12 @@ export function ImageEditControls(props: ImageEditControlsProps) {
                     </div>
                 </CardContent>
             </Card>
-            <Card role="region" className="input-card">
+            <Card role="region" className={toolCard}>
                 <CardHeader>
                     <CardTitle>{text(locale, "Rotate and flip", "回転・反転")}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="button-row">
+                    <div className={buttonRow}>
                         <Button
                             variant="outline"
                             disabled={busy || !hasImage}
@@ -203,19 +204,19 @@ export function ImageEditControls(props: ImageEditControlsProps) {
                     </div>
                 </CardContent>
             </Card>
-            <Card role="region" className="input-card">
+            <Card role="region" className={toolCard}>
                 <CardHeader>
                     <CardTitle>{text(locale, "Make a color transparent", "色を透明化")}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                    <p className="muted-text">
+                    <p className={mutedText}>
                         {text(
                             locale,
                             "Click a pixel in the preview to apply these settings.",
                             "プレビュー上のピクセルをクリックすると設定を適用します。",
                         )}
                     </p>
-                    <FieldGroup className="form-grid two">
+                    <FieldGroup className={pairedFields}>
                         <FormField label={text(locale, "Color mode", "色空間")} nativeLabel={false}>
                             <SelectControl
                                 value={colorMode}

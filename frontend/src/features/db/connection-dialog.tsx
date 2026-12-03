@@ -1,3 +1,4 @@
+import { cn } from "@/shared/lib/utils";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -98,21 +99,23 @@ export function DatabaseConnectionDialog({
                         {text(locale, "Configure a database connection", "データベース接続を設定")}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="db-connection-content">
+                <div className="flex flex-col gap-(--space-16)">
                     {history.length > 0 && (
-                        <section className="db-history-section">
+                        <section className="flex flex-col gap-(--space-12)">
                             <h2>{text(locale, "Recent connections", "最近の接続")}</h2>
-                            <ItemGroup className="history-list">
+                            <ItemGroup className="gap-(--space-8)">
                                 {history.map((item) => (
                                     <Item
                                         key={String(item.index)}
                                         variant="muted"
                                         size="sm"
-                                        className="history-item"
+                                        className="justify-between gap-(--space-8) rounded-(--radius-control)"
                                     >
-                                        <ItemContent>
-                                            <ItemTitle>{String(item.displayName)}</ItemTitle>
-                                            <ItemDescription>
+                                        <ItemContent className="min-w-0">
+                                            <ItemTitle className="truncate text-(length:--font-size-micro)">
+                                                {String(item.displayName)}
+                                            </ItemTitle>
+                                            <ItemDescription className="truncate text-muted-foreground text-(length:--font-size-micro)">
                                                 {String(item.host || item.database)}
                                             </ItemDescription>
                                         </ItemContent>
@@ -138,7 +141,15 @@ export function DatabaseConnectionDialog({
                                 ))}
                             </ItemGroup>
                             {selectedHistory && selectedHistory.type !== "sqlite" && (
-                                <div className="db-connect-form">
+                                <div
+                                    role="group"
+                                    aria-label={text(
+                                        locale,
+                                        "Saved connection password",
+                                        "保存済み接続のパスワード",
+                                    )}
+                                    className="flex flex-col items-start gap-(--space-16)"
+                                >
                                     <FormField label={text(locale, "Password", "パスワード")}>
                                         <Input
                                             type="password"
@@ -159,7 +170,12 @@ export function DatabaseConnectionDialog({
                             )}
                         </section>
                     )}
-                    <div className={`db-connect-form${history.length > 0 ? " has-history" : ""}`}>
+                    <div
+                        className={cn(
+                            "flex flex-col items-start gap-(--space-16)",
+                            history.length > 0 && "border-t border-border pt-(--space-12)",
+                        )}
+                    >
                         <h2>{text(locale, "New connection", "新しい接続")}</h2>
                         <FormField
                             label={text(locale, "Database type", "データベースの種類")}
@@ -177,7 +193,7 @@ export function DatabaseConnectionDialog({
                         </FormField>
                         {type === "sqlite" ? (
                             <>
-                                <div className="selected-file">
+                                <div className="w-full wrap-anywhere rounded-sm bg-muted p-(--space-8) text-muted-foreground text-(length:--font-size-caption)">
                                     {selectedFileName ||
                                         text(locale, "No file selected", "ファイル未選択")}
                                 </div>
@@ -214,7 +230,7 @@ export function DatabaseConnectionDialog({
                                 </FormField>
                             </>
                         )}
-                        <div className="button-row">
+                        <div className="flex w-full flex-wrap items-center gap-(--control-gap)">
                             <Button onClick={onConnect} disabled={!canConnect}>
                                 {text(locale, "Connect", "接続")}
                             </Button>

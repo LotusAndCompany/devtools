@@ -52,6 +52,8 @@ Do not run `init`, apply a preset, or add every component for routine UI work.
 Do not use `--overwrite` unless explicitly requested. Initialization or
 preset application can replace the project's theme; overwriting can replace
 local component changes. Preserve `bun.lock` when changing dependencies.
+If a registry item includes stylesheet changes, preview them with
+`--dry-run` and adapt the component’s utility classes and theme tokens.
 
 Use Base UI APIs from this project. For custom triggers, follow the existing
 component's `render` pattern; do not copy Radix examples that use `asChild`
@@ -77,9 +79,10 @@ without verifying that the configured component supports it.
 - Use Lucide icons. Set data-icon to inline-start or inline-end for icons
   inside Buttons, and hide decorative icons from assistive technology.
 
-ToolStage wraps each screen in a section with data-page set to the tool ID.
-Most screens use a top-level tool-page element. Use that page ID to scope
-feature styles.
+`ToolStage` puts each screen in a section with `data-page` set to its page ID.
+Inactive tools that stay mounted have the `hidden` attribute on their section.
+Most tool screens apply the shared `toolPage` class group to their top-level
+container.
 
 ## Design references
 
@@ -91,42 +94,17 @@ components described above.
 
 ## Layout and styles
 
-Global styles are loaded from `frontend/src/shared/styles/index.css`. It
-imports Tailwind, theme tokens, common layout styles, and each feature's
-stylesheet.
+Use Tailwind utility classes in JSX for layout, responsive behavior, and
+states. Reuse shared components and the class groups in
+`frontend/src/shared/layout-classes.ts` for common tool layouts, cards, and
+controls. Use `cn()` when composing variants or overriding shared classes.
 
-- Use shared layout classes from
-  `frontend/src/shared/styles/components.css` before creating another global
-  pattern. Common classes include `tool-page`, `input-card`, `result-card`,
-  `toolbar-row`, `button-row`, `action-row`, `form-grid`, and `two-column`.
-- Put app-wide theme variables and design tokens in
-  `frontend/src/shared/styles/tokens.css`. It defines the Tailwind v4 theme
-  mapping, light/dark/system palettes, semantic colors, spacing, typography,
-  radii, and shadows.
-- Put screen-specific layout and visual rules in
-  `frontend/src/features/feature-name/styles.css`. Scope selectors to the page
-  root with `:where([data-page="tool-id"])`.
-- Add an import for a new feature stylesheet to
-  `frontend/src/shared/styles/index.css`; creating the file alone does not
-  load it.
-- Use Tailwind utilities for simple local composition and semantic colors
-  such as `bg-background`, `text-foreground`, `text-muted-foreground`,
-  `border-border`, and `bg-primary`. In CSS, use matching variables such as
-  `var(--background)` and `var(--muted-foreground)`.
-- Use the spacing, type, radius, and shadow tokens for new CSS. Do not add
-  raw palette colors or broad selectors to a feature stylesheet.
-- Keep responsive rules beside the feature rules they change. Check the
-  narrow layout as well as the normal desktop layout.
-
-Example feature selector:
-
-~~~css
-:where([data-page="example"]) .example-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--layout-gap);
-}
-~~~
+Use semantic classes such as `bg-background`, `text-foreground`, and
+`border-border`. The Tailwind entry and theme values live in
+`frontend/src/index.css`, which is imported by the React entry and
+registered in `components.json` for the shadcn CLI. Shared rules for
+generated Markdown HTML live in `frontend/src/shared/markdown-preview.css`
+and are also loaded into the preview iframe.
 
 ## Feedback
 

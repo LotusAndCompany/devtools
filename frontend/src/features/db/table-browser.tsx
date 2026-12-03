@@ -1,3 +1,4 @@
+import { toolCard } from "@/shared/layout-classes";
 import { Table2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -14,11 +15,16 @@ interface TableBrowserProps {
 
 export function TableBrowser({ locale, tables, connected, onSelectTable }: TableBrowserProps) {
     return (
-        <Card role="complementary" className="input-card db-sidebar">
+        <Card
+            role="complementary"
+            className={[toolCard, "max-h-full overflow-auto flex flex-col gap-(--space-12)"].join(
+                " ",
+            )}
+        >
             <CardHeader>
                 <CardTitle>{text(locale, "Tables", "テーブル")}</CardTitle>
             </CardHeader>
-            <CardContent className="db-table-list">
+            <CardContent className="flex flex-col gap-(--space-8)">
                 {tables.length === 0 ? (
                     <Empty className="db-empty">
                         <EmptyHeader>
@@ -44,7 +50,7 @@ export function TableBrowser({ locale, tables, connected, onSelectTable }: Table
                             key={table}
                             variant="ghost"
                             size="sm"
-                            className="db-table-item"
+                            className="w-full justify-start font-(family-name:--font-family-mono)"
                             onClick={() => onSelectTable(table)}
                         >
                             <Table2 aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { toolPage, toolCard, buttonRow } from "@/shared/layout-classes";
 import { useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -109,11 +110,11 @@ export function QrPage({ locale, run }: ToolPageProps) {
               )
             : Effect.void;
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "QR Code Generation", "QRコード生成")} />
-            <div className="qr-layout">
-                <Card className="input-card">
-                    <CardContent className="qr-input-content">
+            <div className="grid grid-cols-[minmax(270px,_1fr)_minmax(260px,_0.8fr)] gap-(--space-16) items-start [&_.input-card]:flex [&_.input-card]:flex-col [&_.input-card]:gap-(--space-12) max-[650px]:grid-cols-1">
+                <Card className={toolCard}>
+                    <CardContent className="flex flex-col gap-(--space-12)">
                         <FormField label={text(locale, "QR type", "QRの種類")} nativeLabel={false}>
                             <SelectControl
                                 value={type}
@@ -212,7 +213,7 @@ export function QrPage({ locale, run }: ToolPageProps) {
                                 </Field>
                             </>
                         )}
-                        <div className="button-row">
+                        <div className={buttonRow}>
                             <Button onClick={() => runUiEffect(generate())} disabled={busy}>
                                 {text(locale, "Generate", "生成")}
                             </Button>
@@ -222,10 +223,13 @@ export function QrPage({ locale, run }: ToolPageProps) {
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="input-card">
-                    <CardContent className="qr-preview">
+                <Card className={toolCard}>
+                    <CardContent className="flex min-h-[300px] flex-col items-center justify-center gap-(--space-12) text-muted-foreground [&_code]:max-w-full [&_code]:wrap-anywhere [&_code]:text-center [&_code]:text-(length:--font-size-micro) [&_code]:font-(family-name:--font-family-mono)">
                         {image ? (
-                            <Card size="sm" className="qr-code-frame">
+                            <Card
+                                size="sm"
+                                className="w-[fit-content] max-w-full [&_img]:block [&_img]:w-[min(100%,_280px)] [&_img]:[image-rendering:pixelated]"
+                            >
                                 <CardContent>
                                     <img
                                         src={image}
@@ -245,7 +249,7 @@ export function QrPage({ locale, run }: ToolPageProps) {
                         {content && (
                             <>
                                 <code>{content}</code>
-                                <div className="button-row">
+                                <div className={buttonRow}>
                                     <Button
                                         variant="outline"
                                         onClick={() => runUiEffect(copy())}

@@ -89,17 +89,23 @@ export function Sidebar({
 
     return (
         <SidebarPrimitive collapsible="icon" className="app-sidebar-panel">
-            <SidebarHeader className="app-sidebar-header">
-                <div data-slot="brand-row" className="brand-row">
+            <SidebarHeader className="px-(--space-12) pt-(--space-20) pb-(--space-12) gap-(--space-12) group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-(--space-8)">
+                <div
+                    data-slot="brand-row"
+                    className="flex items-center gap-(--space-12) px-(--space-8) pt-(--space-2) pb-(--space-12) [&_strong]:block [&_strong]:text-(length:--font-size-section-title) [&_strong]:font-semibold group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:[&_strong]:hidden"
+                >
                     <img
                         data-slot="brand-logo"
-                        className="brand-logo"
+                        className="size-(--brand-logo-size) flex-none object-contain"
                         src={devToolsLogoUrl}
                         alt=""
                     />
                     <strong>DevTools</strong>
                 </div>
-                <InputGroup className="app-sidebar-search" aria-label={searchLabel}>
+                <InputGroup
+                    className="h-(--control-height) rounded-(--radius-popup) bg-card text-muted-foreground [&_[data-slot=input-group-control]]:text-(length:--font-size-label) group-data-[collapsible=icon]:hidden"
+                    aria-label={searchLabel}
+                >
                     <InputGroupAddon aria-hidden="true">
                         <Search />
                     </InputGroupAddon>
@@ -111,7 +117,7 @@ export function Sidebar({
                         aria-label={searchLabel}
                     />
                 </InputGroup>
-                <SidebarMenu className="app-sidebar-search-menu">
+                <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             aria-label={searchLabel}
@@ -124,10 +130,10 @@ export function Sidebar({
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                <nav className="app-sidebar-nav" aria-label={locale === "ja" ? "ツール" : "Tools"}>
+                <nav className="min-h-0" aria-label={locale === "ja" ? "ツール" : "Tools"}>
                     <SidebarGroup>
                         <SidebarGroupContent>
-                            <SidebarMenu className="app-sidebar-menu">
+                            <SidebarMenu className="[&_[data-slot=sidebar-menu-button]]:min-h-(--sidebar-nav-item-height) [&_[data-slot=sidebar-menu-button]]:text-(length:--font-size-label) group-data-[collapsible=icon]:[&_[data-slot=sidebar-menu-button]]:min-h-[32px]">
                                 <SidebarMenuItem>
                                     <SidebarMenuButton
                                         isActive={activePage === "welcome"}
@@ -146,7 +152,7 @@ export function Sidebar({
                             {locale === "ja" ? "ツール" : "Tools"}
                         </SidebarGroupLabel>
                         <SidebarGroupContent>
-                            <SidebarMenu className="app-sidebar-menu">
+                            <SidebarMenu className="[&_[data-slot=sidebar-menu-button]]:min-h-(--sidebar-nav-item-height) [&_[data-slot=sidebar-menu-button]]:text-(length:--font-size-label) group-data-[collapsible=icon]:[&_[data-slot=sidebar-menu-button]]:min-h-[32px]">
                                 {filteredTools.map((tool) => {
                                     const ToolIcon = iconFor(tool.id);
                                     const toolLabel = locale === "ja" ? tool.ja : tool.en;
@@ -168,11 +174,11 @@ export function Sidebar({
                     </SidebarGroup>
                 </nav>
             </SidebarContent>
-            <SidebarFooter className="app-sidebar-footer">
+            <SidebarFooter className="gap-(--space-4) px-(--space-12) pt-(--space-8) pb-(--space-12) group-data-[collapsible=icon]:pr-0 group-data-[collapsible=icon]:pl-0">
                 <SidebarSeparator />
                 <SidebarGroup>
                     <SidebarGroupContent>
-                        <SidebarMenu className="app-sidebar-menu">
+                        <SidebarMenu className="[&_[data-slot=sidebar-menu-button]]:min-h-(--sidebar-nav-item-height) [&_[data-slot=sidebar-menu-button]]:text-(length:--font-size-label) group-data-[collapsible=icon]:[&_[data-slot=sidebar-menu-button]]:min-h-[32px]">
                             <SidebarMenuItem>
                                 <SidebarMenuButton
                                     isActive={settingsOpen}

@@ -1,3 +1,4 @@
+import { toolPage } from "@/shared/layout-classes";
 import { useEffect, useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -190,9 +191,9 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             ),
         );
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Database", "データベース")} />
-            <div className="database-toolbar">
+            <div className="flex items-center gap-(--space-8) min-h-[42px] mb-(--space-12) [&_.connection-name]:flex-1 [&_.connection-name]:overflow-hidden [&_.connection-name]:text-muted-foreground [&_.connection-name]:text-(length:--font-size-caption) [&_.connection-name]:text-ellipsis [&_.connection-name]:whitespace-nowrap">
                 {connected && <span className="connection-name">{displayName}</span>}
                 {connected && (
                     <Button
@@ -226,7 +227,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                     {text(locale, "New SQL", "SQLを追加")}
                 </Button>
             </div>
-            <div className="db-layout">
+            <div className="min-h-0 grid grid-cols-[minmax(260px,_0.65fr)_minmax(0,_1.35fr)] gap-(--space-16) items-start [@media(max-width:900px)]:grid-cols-1">
                 <TableBrowser
                     locale={locale}
                     tables={tables}

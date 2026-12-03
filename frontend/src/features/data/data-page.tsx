@@ -1,3 +1,4 @@
+import { toolPage, twoColumn, toolCard, toolbarRow } from "@/shared/layout-classes";
 import { useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -52,13 +53,18 @@ export function DataPage({ locale, run }: ToolPageProps) {
         setOutput("");
     };
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Data Conversion", "データ変換")} />
-            <div className="two-column data-panels">
-                <Card className="input-card data-panel">
-                    <CardHeader className="toolbar-row data-panel-toolbar">
+            <div className={[twoColumn, "items-start"].join(" ")}>
+                <Card
+                    className={[
+                        toolCard,
+                        "flex min-w-0 flex-col gap-(--space-12) [&_.code-area]:h-[min(54vh,_530px)]",
+                    ].join(" ")}
+                >
+                    <CardHeader className={[toolbarRow, "items-end min-h-[56px] mb-0"].join(" ")}>
                         <FormField
-                            className="data-file-actions"
+                            className="flex-auto"
                             label={text(locale, "Input file", "入力ファイル")}
                             nativeLabel={false}
                         >
@@ -92,8 +98,18 @@ export function DataPage({ locale, run }: ToolPageProps) {
                         />
                     </CardContent>
                 </Card>
-                <Card className="input-card data-panel">
-                    <CardHeader className="toolbar-row data-panel-toolbar data-output-toolbar">
+                <Card
+                    className={[
+                        toolCard,
+                        "flex min-w-0 flex-col gap-(--space-12) [&_.code-area]:h-[min(54vh,_530px)]",
+                    ].join(" ")}
+                >
+                    <CardHeader
+                        className={[
+                            toolbarRow,
+                            "items-end min-h-[56px] mb-0 [&_[data-slot=field]]:flex-[1_1_120px]",
+                        ].join(" ")}
+                    >
                         <FormField
                             label={text(locale, "Output format", "出力形式")}
                             nativeLabel={false}

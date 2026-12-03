@@ -3,7 +3,7 @@
 ## Add a frontend-only tool
 
 Read the [UI development guide](ui-development.md) before implementing the
-screen. It describes the shared primitives, layout conventions, feature CSS,
+screen. It describes the shared primitives, layout conventions, Tailwind utilities,
 and shadcn CLI workflow.
 
 1. Add the screen, feature-local components, and styles under
@@ -12,8 +12,7 @@ and shadcn CLI workflow.
    tool's title, icon, component, and ID in the app tool registry.
 3. If adding a missing shadcn component, use the project CLI workflow in the
    UI development guide and review its source output.
-4. Register feature CSS in `frontend/src/shared/styles/index.css`, scope it to
-   the tool's data-page value, and use the shared theme tokens.
+4. Apply Tailwind utilities and shared theme tokens in the screen’s JSX.
 5. Add English and Japanese UI strings with the shared localization helper.
    Add focused tests and update the user guide when behavior changes.
 

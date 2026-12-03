@@ -1,3 +1,4 @@
+import { toolPage, toolCard, formGrid, actionRow, toolbarRow } from "@/shared/layout-classes";
 import { useEffect, useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -60,11 +61,11 @@ export function CommandPage({ locale, run }: ToolPageProps) {
             ),
         );
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Command Generation", "コマンド生成")} />
-            <Card className="input-card">
+            <Card className={toolCard}>
                 <CardContent>
-                    <FieldGroup className="form-grid command-form-grid">
+                    <FieldGroup className={[formGrid, "[container-type:normal]"].join(" ")}>
                         <FormField label={text(locale, "Category", "カテゴリ")} nativeLabel={false}>
                             <SelectControl
                                 value={category}
@@ -118,7 +119,7 @@ export function CommandPage({ locale, run }: ToolPageProps) {
                             </FormField>
                         )}
                     </FieldGroup>
-                    <div className="action-row">
+                    <div className={actionRow}>
                         <Button
                             variant="outline"
                             onClick={() => {
@@ -141,8 +142,8 @@ export function CommandPage({ locale, run }: ToolPageProps) {
                 </CardContent>
             </Card>
             <OutputMessage locale={locale} error={error} onDismiss={() => setError("")} />
-            <Card className="input-card command-output">
-                <CardHeader className="toolbar-row">
+            <Card className={[toolCard, "command-output"].join(" ")}>
+                <CardHeader className={toolbarRow}>
                     <CardTitle>{text(locale, "Generated Result", "生成結果")}</CardTitle>
                     <Button
                         variant="outline"

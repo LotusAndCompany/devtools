@@ -146,15 +146,13 @@ export default defineConfig(({ mode }) => {
         build: {
             outDir: path.resolve(frontendRoot, "dist"),
             emptyOutDir: true,
+            // Keep the stylesheet as an asset for the standalone IIFE build.
             cssCodeSplit: false,
             rollupOptions: {
                 output: {
                     entryFileNames: "assets/app.js",
                     chunkFileNames: "assets/[name].js",
-                    assetFileNames: (asset) => {
-                        if (asset.name?.endsWith(".css")) return "assets/style.css";
-                        return "assets/[name][extname]";
-                    },
+                    assetFileNames: "assets/[name][extname]",
                     format: "iife",
                 },
             },

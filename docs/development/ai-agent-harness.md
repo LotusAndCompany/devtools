@@ -7,7 +7,7 @@ tool-specific settings in their native configuration files.
 
 - `AGENTS.md` contains repository-wide instructions and the shared rule index.
 - `.agents/rules/*.md` contains path-scoped rules.
-- `scripts/sync-agent-rules.py` creates Claude Code rule adapters under
+- `bun scripts/sync-agent-rules.ts` creates Claude Code rule adapters under
   `.claude/rules/`.
 - `.codex/rules/project.rules` controls Codex shell commands.
 - `.coderabbit.yaml` configures pull request reviews.
@@ -16,11 +16,21 @@ tool-specific settings in their native configuration files.
 When changing `AGENTS.md` or a shared rule, run:
 
 ~~~sh
-scripts/sync-agent-rules.py
+bun scripts/sync-agent-rules.ts
 ~~~
 
-Run `scripts/check-agent-harness.sh` to check the generated adapters before
+Run `bun scripts/sync-agent-rules.ts --check` to check the generated adapters before
 submitting changes to the agent harness.
+
+If you delete or rename a shared rule, remove its old generated adapter from
+`.claude/rules/`. Both sync and check report obsolete adapters for manual removal.
+
+## Removing a legacy pre-commit hook
+
+An existing checkout can still have a hook that uses the removed
+`.pre-commit-config.yaml`. If a commit fails because that file is missing, run
+`pre-commit uninstall --hook-type pre-commit` from the repository root. If a
+push fails for the same reason, run `pre-commit uninstall --hook-type pre-push`.
 
 ## Shared rule index
 

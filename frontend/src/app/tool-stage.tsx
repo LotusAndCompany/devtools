@@ -26,10 +26,10 @@ export function ToolStage({
     const keepAliveTools = tools.filter((tool) => tool.keepAlive);
 
     return (
-        <div data-slot="page-stack" className="page-stack">
+        <div data-slot="page-stack" className="flex-1 min-h-0 overflow-auto bg-background">
             {activePage === "welcome" || !activeTool?.keepAlive ? (
                 <section
-                    className="page-host active-page"
+                    className="min-h-full"
                     data-slot="page-host"
                     data-page={activePage}
                     aria-label={titleFor(activePage, locale)}
@@ -51,7 +51,7 @@ export function ToolStage({
             {keepAliveTools.map(({ id, screen: Screen }) => (
                 <section
                     key={id}
-                    className="page-host"
+                    className="min-h-full [&[hidden]]:hidden"
                     data-slot="page-host"
                     data-page={id}
                     aria-label={titleFor(id, locale)}

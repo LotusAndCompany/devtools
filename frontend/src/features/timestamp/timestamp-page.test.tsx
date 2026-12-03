@@ -20,13 +20,12 @@ describe("TimestampPage", () => {
         });
 
         render(<TimestampPage locale="en" run={run} />);
-        const utcInput = screen.getAllByPlaceholderText("YYYY-MM-DDTHH:mm:ss.SSS")[1];
-        fireEvent.change(utcInput, {
+        const dateTime = screen.getByRole("region", { name: "Date & Time" });
+        const utc = within(dateTime).getByRole("group", { name: "UTC" });
+        fireEvent.change(within(utc).getByRole("textbox"), {
             target: { value: "2026-11-03T12:34:56.789" },
         });
-        fireEvent.click(
-            within(utcInput.closest(".timestamp-row")!).getByRole("button", { name: "Convert" }),
-        );
+        fireEvent.click(within(utc).getByRole("button", { name: "Convert" }));
 
         await waitFor(() =>
             expect(conversions).toEqual([{ value: "2026-11-03T12:34:56.789Z", source: "iso" }]),

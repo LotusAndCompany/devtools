@@ -6,14 +6,20 @@ const stagedGuides = fileURLToPath(new URL("../src/content/docs/guides/", import
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const repository = "https://github.com/LotusAndCompany/devtools/blob/main/";
 
-export default function remarkGuideLinks({ base }) {
-    return (tree, file) => {
+type LinkNode = {
+    type: string;
+    url?: string;
+    children?: LinkNode[];
+};
+
+export default function remarkGuideLinks({ base }: { base: string }) {
+    return (tree: LinkNode, file: { path?: string }) => {
         if (!file.path?.startsWith(stagedGuides)) return;
 
         const guidePath = relative(stagedGuides, file.path);
-        function rewriteLinks(node) {
+        function rewriteLinks(node: LinkNode) {
             if ((node.type === "link" || node.type === "definition") && node.url) {
-                const [target, suffix = ""] = node.url.match(/^([^?#]*)(.*)$/s).slice(1);
+                const [, target, suffix = ""] = /^([^?#]*)(.*)$/s.exec(node.url) ?? [];
                 if (target && !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(target)) {
                     const repoPath = posix.normalize(
                         posix.join("docs", posix.dirname(guidePath), target),

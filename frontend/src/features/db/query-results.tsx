@@ -1,3 +1,4 @@
+import { mutedText } from "@/shared/layout-classes";
 import { text } from "@/shared/tool-page";
 import {
     Table,
@@ -20,7 +21,7 @@ export function QueryResults({ locale, query }: QueryResultsProps) {
     if (query.columns.length === 0) return null;
 
     return (
-        <div className="table-wrap">
+        <div className="max-w-full overflow-hidden border border-border rounded-(--radius-surface) bg-card [&_[data-slot=table-container]]:max-h-[min(50vh,_480px)] [&_[data-slot=table-container]]:overflow-auto [&_table]:w-full [&_table]:border-collapse [&_table]:text-(length:--font-size-caption) [&_th]:max-w-[320px] [&_th]:p-(--space-8) [&_th]:wrap-anywhere [&_th]:border-b [&_th]:border-border [&_th]:text-left [&_th]:align-top [&_th]:sticky [&_th]:top-0 [&_th]:bg-muted [&_td]:max-w-[320px] [&_td]:p-(--space-8) [&_td]:wrap-anywhere [&_td]:border-b [&_td]:border-border [&_td]:text-left [&_td]:align-top [&_em]:text-muted-foreground">
             <Table>
                 <TableCaption className="sr-only">
                     {text(locale, "Query results", "クエリ結果")}
@@ -47,7 +48,7 @@ export function QueryResults({ locale, query }: QueryResultsProps) {
                 </TableBody>
             </Table>
             {query.truncated && (
-                <p className="muted-text">
+                <p className={mutedText}>
                     {text(
                         locale,
                         "Showing the first 1,000 rows.",

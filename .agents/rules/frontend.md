@@ -27,11 +27,10 @@ paths:
   imports.
 - Keep tool label, icon, native ID, component, and lifetime policy in
   src/app/tool-registry.ts.
-- Add feature styles beside the feature, scope them with its data-page value,
-  and import the stylesheet from src/shared/styles/index.css.
-- Use shared layout classes from src/shared/styles/components.css and
-  semantic theme tokens from src/shared/styles/tokens.css. Do not introduce
-  feature-only global selectors or raw palette colors.
+- Put layout and state styles in Tailwind utility classes on the affected
+  JSX. Reuse shared components and classes from src/shared/layout-classes.ts.
+- Keep the Tailwind entry and theme values in src/index.css. Use shared
+  typography rules for generated Markdown HTML.
 - Keep bridge operations typed through the shared contract and use the shared
   Effect runner for asynchronous UI operations.
 - Run bun run lint, bun run format:check, bun run --bun typecheck,

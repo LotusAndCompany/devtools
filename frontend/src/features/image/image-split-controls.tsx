@@ -1,3 +1,4 @@
+import { toolCard, pairedFields } from "@/shared/layout-classes";
 import type { Dispatch, SetStateAction } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -47,7 +48,7 @@ export function ImageSplitControls({
     onSplit,
 }: ImageSplitControlsProps) {
     return (
-        <Card role="region" className="input-card">
+        <Card role="region" className={toolCard}>
             <CardHeader>
                 <CardTitle>{text(locale, "Split image", "画像を分割")}</CardTitle>
             </CardHeader>
@@ -63,7 +64,7 @@ export function ImageSplitControls({
                     />
                 </FormField>
                 {splitMode === "division" ? (
-                    <FieldGroup className="form-grid two">
+                    <FieldGroup className={pairedFields}>
                         <FormField label={text(locale, "Columns", "横の分割数")}>
                             <Input
                                 type="number"
@@ -82,7 +83,7 @@ export function ImageSplitControls({
                         </FormField>
                     </FieldGroup>
                 ) : (
-                    <FieldGroup className="form-grid two">
+                    <FieldGroup className={pairedFields}>
                         <FormField label={text(locale, "Cell width", "セル幅")}>
                             <Input
                                 type="number"

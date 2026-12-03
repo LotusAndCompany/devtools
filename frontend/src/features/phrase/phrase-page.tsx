@@ -1,3 +1,4 @@
+import { toolPage } from "@/shared/layout-classes";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Effect } from "effect";
 import { PhraseConfirmationDialogs } from "./phrase-confirmation-dialogs";
@@ -174,14 +175,14 @@ export function PhrasePage({ locale, run, active }: ToolPageProps) {
     };
     return (
         <div
-            className="tool-page"
+            className={toolPage}
             onKeyDown={(event) => {
                 onKeyDown(event);
                 onDeleteKey(event);
             }}
         >
             <Heading title={text(locale, "Phrase Generation", "定型文生成")} />
-            <div className="phrase-layout">
+            <div className="grid grid-cols-[minmax(220px,_0.65fr)_minmax(0,_1.35fr)] gap-(--space-16) items-start [&>.input-card:last-child]:flex [&>.input-card:last-child]:flex-col [&>.input-card:last-child]:gap-(--space-12) [&_.code-area]:min-h-[320px] max-[650px]:grid-cols-1">
                 <PhraseList
                     locale={locale}
                     templates={templates}

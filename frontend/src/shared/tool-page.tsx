@@ -1,3 +1,4 @@
+import { codeArea } from "@/shared/layout-classes";
 import { useState } from "react";
 import { Effect } from "effect";
 import { FormField } from "@/shared/components/form-field";
@@ -38,7 +39,7 @@ export function useOperation(run: OperationRunner) {
 
 export function Heading({ title }: { title: string }) {
     return (
-        <header className="page-heading sr-only">
+        <header className="sr-only">
             <h1>{title}</h1>
         </header>
     );
@@ -62,7 +63,7 @@ export function Area({
     return (
         <FormField label={label}>
             <Textarea
-                className="code-area"
+                className={codeArea}
                 rows={rows}
                 value={value}
                 onChange={(event) => onChange?.(event.target.value)}

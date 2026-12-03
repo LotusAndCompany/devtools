@@ -1,3 +1,5 @@
+import { markdownContent } from "@/shared/markdown-preview-theme";
+import { cn } from "@/shared/lib/utils";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -154,8 +156,8 @@ export function AboutDialog({
                             {locale === "ja" ? "ライセンス" : "License"}
                         </TabsTrigger>
                     </TabsList>
-                    <TabsContent value="about" className="about-panel">
-                        <div className="about-brand">
+                    <TabsContent value="about" className="min-h-[250px] p-(--space-16)">
+                        <div className="flex items-center justify-center gap-(--space-12) mx-0 mt-(--space-4) mb-(--space-20) text-(length:--font-size-emphasis) [&_img]:size-[42px] [&_img]:object-contain">
                             <img src={devToolsLogoUrl} alt="" />
                             <strong>DevTools</strong>
                         </div>
@@ -167,7 +169,7 @@ export function AboutDialog({
                                 description={error}
                             />
                         )}
-                        <dl className="about-metadata">
+                        <dl className="grid grid-cols-[max-content_minmax(0,_1fr)] gap-y-(--space-8) gap-x-(--space-16) m-0 text-(length:--font-size-caption) [&>div]:contents [&_dt]:text-muted-foreground [&_dt]:text-right [&_dd]:min-w-0 [&_dd]:m-0 [&_dd]:wrap-anywhere">
                             {metadata.map(([label, value]) => (
                                 <div key={label}>
                                     <dt>{label}</dt>
@@ -175,13 +177,13 @@ export function AboutDialog({
                                 </div>
                             ))}
                         </dl>
-                        <div className="about-actions">
+                        <div className="flex items-center justify-end gap-(--space-12) mt-(--space-12)">
                             <Button variant="outline" onClick={copy} disabled={!info}>
                                 {locale === "ja" ? "コピー" : "Copy"}
                             </Button>
                         </div>
                     </TabsContent>
-                    <TabsContent value="license" className="about-panel">
+                    <TabsContent value="license" className="min-h-[250px] p-(--space-16)">
                         {error && (
                             <FeedbackAlert
                                 title={
@@ -193,19 +195,25 @@ export function AboutDialog({
                             />
                         )}
                         <div
-                            className="license-scroll-area"
+                            className="w-full h-[clamp(240px,_55vh,_560px)] overflow-y-auto overscroll-contain bg-card"
                             role="region"
                             aria-label={locale === "ja" ? "ライセンス情報" : "License information"}
                             tabIndex={0}
                         >
                             {licenseHtml ? (
                                 <div
-                                    className="markdown-preview-content"
+                                    className={cn(
+                                        markdownContent,
+                                        "wrap-anywhere [&_pre]:whitespace-pre-wrap [&_table]:w-full",
+                                    )}
                                     onClick={openLicenseLink}
                                     dangerouslySetInnerHTML={{ __html: licenseHtml }}
                                 />
                             ) : (
-                                <p className="license-status" role="status">
+                                <p
+                                    className="m-0 p-(--space-12) text-muted-foreground"
+                                    role="status"
+                                >
                                     {error
                                         ? licenseTextOrFallback("", locale)
                                         : locale === "ja"

@@ -32,7 +32,7 @@ export function AppShell({
         <SidebarProvider
             open={sidebarOpen}
             onOpenChange={onSidebarOpenChange}
-            className="app-shell"
+            className="flex w-full h-[100dvh] min-h-(--app-min-height) box-border overflow-hidden bg-background text-foreground"
             style={{ "--sidebar-width": "var(--app-sidebar-width)" } as CSSProperties}
         >
             <Sidebar
@@ -43,7 +43,7 @@ export function AppShell({
                 onOpenSettings={onOpenSettings}
                 onOpenAbout={onOpenAbout}
             />
-            <SidebarInset className="app-main">
+            <SidebarInset className="flex flex-1 flex-col min-w-0 min-h-0">
                 <Topbar locale={locale} activePage={activePage} />
                 {children}
             </SidebarInset>

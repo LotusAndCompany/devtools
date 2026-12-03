@@ -1,3 +1,4 @@
+import { toolPage, toolCard, toolbarRow, mutedText, emptyState } from "@/shared/layout-classes";
 import { useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -58,11 +59,11 @@ export function HttpPage({ locale, run }: ToolPageProps) {
             if (result) yield* Effect.sync(() => setResponse(result));
         });
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "HTTP Request", "HTTPリクエスト")} />
-            <Card className="input-card">
+            <Card className={toolCard}>
                 <CardContent>
-                    <div className="http-request-row">
+                    <div className="grid grid-cols-[120px_minmax(0,_1fr)_auto] gap-(--space-12) items-end max-[650px]:grid-cols-[95px_minmax(0,_1fr)] max-[650px]:[&>[data-slot=button]]:col-span-full max-[650px]:[&>[data-slot=button]]:justify-self-end">
                         <FormField label={text(locale, "Method", "メソッド")} nativeLabel={false}>
                             <SelectControl
                                 value={method}
@@ -90,11 +91,11 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                     </div>
                 </CardContent>
             </Card>
-            <div className="http-workspace">
-                <Card className="http-tabs-card py-0">
-                    <CardContent className="http-tabs-content p-0">
+            <div className="grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] gap-(--space-12) mt-(--space-12) max-[820px]:grid-cols-[minmax(0,_1fr)]">
+                <Card className="min-w-0 min-h-[330px] overflow-hidden py-0">
+                    <CardContent className="flex flex-1 min-h-0 flex-col p-0">
                         <Tabs
-                            className="http-tabs"
+                            className="flex flex-1 min-h-0 flex-col gap-0 [&>[data-slot=tabs-list]]:flex-none"
                             value={httpTab}
                             onValueChange={(value) => setHttpTab(String(value))}
                         >
@@ -112,13 +113,19 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                                     {text(locale, "Body", "本文")}
                                 </TabsTrigger>
                             </TabsList>
-                            <TabsContent className="http-tab-panel" value="parameters">
-                                <div className="http-parameter-grid">
+                            <TabsContent
+                                className="flex-1 min-h-[280px] p-(--space-12)"
+                                value="parameters"
+                            >
+                                <div className="grid grid-cols-[repeat(3,_minmax(150px,_1fr))] gap-(--space-8) overflow-x-auto">
                                     <strong>{text(locale, "Key", "キー")}</strong>
                                     <strong>{text(locale, "Value", "値")}</strong>
                                     <strong>{text(locale, "Description", "説明")}</strong>
                                     {parameters.map((parameter, index) => (
-                                        <div className="http-parameter-row" key={index}>
+                                        <div
+                                            className="grid col-span-full grid-cols-[repeat(3,_minmax(150px,_1fr))] gap-(--space-8)"
+                                            key={index}
+                                        >
                                             <Input
                                                 aria-label={`${text(locale, "Parameter key", "パラメーターキー")} ${index + 1}`}
                                                 value={parameter.key}
@@ -172,8 +179,11 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                                     ))}
                                 </div>
                             </TabsContent>
-                            <TabsContent className="http-tab-panel" value="authentication">
-                                <div className="auth-card">
+                            <TabsContent
+                                className="flex-1 min-h-[280px] p-(--space-12)"
+                                value="authentication"
+                            >
+                                <div className="flex flex-col gap-(--space-12)">
                                     <FormField label={text(locale, "Username", "ユーザー名")}>
                                         <Input
                                             autoComplete="username"
@@ -191,7 +201,10 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                                     </FormField>
                                 </div>
                             </TabsContent>
-                            <TabsContent className="http-tab-panel" value="headers">
+                            <TabsContent
+                                className="flex-1 min-h-[280px] p-(--space-12)"
+                                value="headers"
+                            >
                                 <Area
                                     label={text(
                                         locale,
@@ -204,7 +217,10 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                                     placeholder="Accept: application/json"
                                 />
                             </TabsContent>
-                            <TabsContent className="http-tab-panel" value="body">
+                            <TabsContent
+                                className="flex-1 min-h-[280px] p-(--space-12)"
+                                value="body"
+                            >
                                 <Area
                                     label={text(locale, "Request body", "リクエスト本文")}
                                     value={body}
@@ -215,18 +231,24 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                         </Tabs>
                     </CardContent>
                 </Card>
-                <Card role="region" className="input-card http-response-panel">
-                    <CardHeader className="toolbar-row">
+                <Card
+                    role="region"
+                    className={[
+                        toolCard,
+                        "min-w-0 min-h-[330px] [&_.code-area]:min-h-[280px]",
+                    ].join(" ")}
+                >
+                    <CardHeader className={toolbarRow}>
                         <CardTitle>{text(locale, "Response", "レスポンス")}</CardTitle>
                         {response && (
-                            <span className="muted-text">
+                            <span className={mutedText}>
                                 {String(response.status ?? "")} {String(response.reason ?? "")} ·{" "}
                                 {String(response.elapsedMs ?? "")} ms ·{" "}
                                 {String(response.bytes ?? "")} B
                             </span>
                         )}
                     </CardHeader>
-                    <CardContent className="http-response-content">
+                    <CardContent className="flex flex-1 min-h-0 flex-col">
                         {response ? (
                             <>
                                 {response.errorCode !== 0 && response.error && (
@@ -248,7 +270,7 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                                 />
                             </>
                         ) : (
-                            <Empty className="empty-state">
+                            <Empty className={emptyState}>
                                 <EmptyHeader>
                                     <EmptyDescription>
                                         {text(

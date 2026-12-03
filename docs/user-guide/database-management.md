@@ -17,9 +17,12 @@ The Database Management interface consists of:
 
 1. **Toolbar**: Shows the active connection and provides **Disconnect**,
    **Refresh**, **Connection settings**, and **New SQL**
-2. **Tables** panel (left): Lists tables in the connected database
-3. **SQL workspace** (right): Holds one or more query tabs, each with an editor
+2. **Tables** panel: Lists tables in the connected database
+3. **SQL workspace**: Holds one or more query tabs, each with an editor
    and a results table
+
+The Tables panel appears to the left of the SQL workspace in wider windows.
+At widths of 900px or less, the Tables panel appears above the SQL workspace.
 
 The initial SQL tab is available before connecting. **Execute** and **Refresh**
 remain disabled until a connection is established.

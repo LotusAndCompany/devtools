@@ -1,8 +1,8 @@
 import { unified } from "@astrojs/markdown-remark";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import { watchGuides } from "./scripts/prepare-content.mjs";
-import remarkGuideLinks from "./scripts/remark-guide-links.mjs";
+import { watchGuides } from "./scripts/prepare-content.ts";
+import remarkGuideLinks from "./scripts/remark-guide-links.ts";
 
 const base = "/devtools";
 
@@ -29,7 +29,6 @@ export default defineConfig({
                     href: "https://github.com/LotusAndCompany/devtools",
                 },
             ],
-            customCss: ["./src/site.css"],
             sidebar: [
                 {
                     label: "Getting started",

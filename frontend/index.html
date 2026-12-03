@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html
+    lang="en"
+    class="h-full min-h-full w-full min-w-(--app-min-width) font-(family-name:--font-family-sans) [font-synthesis:none] [text-rendering:optimizeLegibility] [:where(&,&_*)]:overscroll-none [&_:is(strong,b)]:font-(number:--font-weight-semibold) selection:bg-primary selection:text-primary-foreground"
+>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta http-equiv="Content-Security-Policy" content="__CONTENT_SECURITY_POLICY__" />
         <title>DevTools React Bridge</title>
     </head>
-    <body>
-        <div id="root"></div>
+    <body
+        class="m-0 h-full min-h-full w-full min-w-(--app-min-width) bg-background text-foreground"
+    >
+        <div id="root" class="h-full min-h-full w-full min-w-(--app-min-width)"></div>
         <script type="module" src="./src/main.tsx"></script>
     </body>
 </html>

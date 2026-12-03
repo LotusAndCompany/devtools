@@ -78,7 +78,16 @@ function App() {
         document.documentElement.lang = locale === "ja" ? "ja" : "en";
     }, [locale]);
     useLayoutEffect(() => {
-        document.documentElement.dataset.theme = theme;
+        const root = document.documentElement;
+        const preference = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            const appearance = theme === "system" ? (preference.matches ? "dark" : "light") : theme;
+            root.classList.toggle("dark", appearance === "dark");
+        };
+        apply();
+        if (theme !== "system") return;
+        preference.addEventListener("change", apply);
+        return () => preference.removeEventListener("change", apply);
     }, [theme]);
     useEffect(() => {
         if (startupReady) {

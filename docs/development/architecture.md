@@ -22,8 +22,9 @@ are under `frontend/src/shared/`. The only native transport is
 
 The shadcn CLI configuration is in `frontend/components.json`. Shared UI
 primitives live in `frontend/src/shared/components/ui/`; app-specific reusable
-components live in `frontend/src/shared/components/`. Global theme tokens and
-layout styles are under `frontend/src/shared/styles/`. See the
+components live in `frontend/src/shared/components/`. JSX uses Tailwind
+utilities with shared class groups in `frontend/src/shared/layout-classes.ts`
+and theme values in `frontend/src/index.css`. See the
 [UI development guide](ui-development.md) for component, layout, CLI, and
 styling conventions.
 
