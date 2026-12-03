@@ -22,6 +22,9 @@ bun scripts/sync-agent-rules.ts
 Run `bun scripts/sync-agent-rules.ts --check` to check the generated adapters before
 submitting changes to the agent harness.
 
+If you delete or rename a shared rule, remove its old generated adapter from
+`.claude/rules/`. Both sync and check report obsolete adapters for manual removal.
+
 ## Removing a legacy pre-commit hook
 
 An existing checkout can still have a hook that uses the removed

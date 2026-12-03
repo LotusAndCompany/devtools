@@ -225,13 +225,13 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                         </div>
                     </CardContent>
                 </Card>
-                <div className="flex flex-col gap-(--space-12) [&_[data-slot=card-content]]:flex [&_[data-slot=card-content]]:flex-col [&_[data-slot=card-content]]:gap-(--space-12) [&_.input-card]:shadow-[none]">
+                <div className="flex flex-col gap-(--space-12) [&_.input-card]:shadow-[none]">
                     <Card role="region" className={toolCard}>
                         <CardHeader className={toolbarRow}>
                             <CardTitle>{text(locale, "Matches", "マッチ")}</CardTitle>
                             <span className={mutedText}>{matches.length}</span>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="flex flex-col gap-(--space-12)">
                             {matches.length === 0 ? (
                                 <Empty className="regex-empty">
                                     <EmptyHeader>

@@ -15,17 +15,15 @@ for (const name of names) {
     const source = readFileSync(join(rules, name), "utf8");
     const rule = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     if (!rule) throw new Error(`${name} is missing front matter`);
-    const pathBlock = rule[1].match(/^paths:\n((?:  - .*\n?)+)/m)?.[1];
+    const pathBlock = rule[1].match(/^paths:\n((?:[\t ]*\n|  - [^\n]*(?:\n|$))*)/m)?.[1];
+    const pathLines = pathBlock?.split("\n").filter((line) => line.startsWith("  - ")) ?? [];
     const title = rule[2].match(/^# (.+)$/m)?.[1];
-    if (!pathBlock || !title) throw new Error(`${name} needs paths and a top-level heading`);
+    if (!pathLines.length || !title) throw new Error(`${name} needs paths and a top-level heading`);
 
-    const paths = pathBlock
-        .trimEnd()
-        .split("\n")
-        .map((line) => {
-            const path = line.trim().slice(2).trim().replace(/^"|"$/g, "");
-            return `  - ${JSON.stringify(path)}`;
-        });
+    const paths = pathLines.map((line) => {
+        const path = line.slice(4).trim().replace(/^"|"$/g, "");
+        return `  - ${JSON.stringify(path)}`;
+    });
     const expected = [
         "---",
         "paths:",
@@ -47,13 +45,16 @@ for (const name of names) {
     }
 }
 
-if (check) {
-    for (const name of existsSync(adapters) ? readdirSync(adapters) : []) {
-        if (name.endsWith(".md") && !names.includes(name)) {
-            console.error(`Obsolete adapter: .claude/rules/${name}`);
-            process.exitCode = 1;
-        }
+for (const name of existsSync(adapters) ? readdirSync(adapters) : []) {
+    if (name.endsWith(".md") && !names.includes(name)) {
+        console.error(
+            `Obsolete adapter: .claude/rules/${name}. Remove it manually if the shared rule was deleted or renamed.`,
+        );
+        process.exitCode = 1;
     }
+}
+
+if (check) {
     const diff = Bun.spawnSync(
         [
             "git",
