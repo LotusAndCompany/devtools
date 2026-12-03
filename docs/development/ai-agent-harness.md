@@ -30,7 +30,7 @@ submitting changes to the agent harness.
 | `frontend.md` | UI conventions, React architecture, and Tauri bridge boundaries |
 | `testing.md` | Rust and frontend tests |
 | `i18n.md` | English and Japanese UI copy |
-| `docs.md` | Current documentation and historical migration reports |
+| `docs.md` | Documentation accuracy and translation mirrors |
 | `design-files.md` | Pencil .pen file workflow |
 | `generated-files.md` | Generated outputs and vendor files |
 | `git-workflow.md` | Pull requests and release-please |

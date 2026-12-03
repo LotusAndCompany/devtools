@@ -24,7 +24,6 @@ The Markdown Preview interface consists of:
 ### Real-time Rendering
 
 - HTML preview updates as you type (debounced by ~180ms to avoid flicker)
-- Rendering uses Qt's GitHub-flavored Markdown dialect
 
 ### Scroll Synchronization
 
@@ -33,7 +32,8 @@ The Markdown Preview interface consists of:
 
 ### Supported Markdown Syntax
 
-Rendering is provided by Qt's `QTextDocument` using the GitHub Markdown dialect. Commonly supported elements include:
+The Rust backend renders Markdown with `pulldown-cmark` and sanitizes the
+HTML before displaying it in the preview. Supported syntax includes:
 
 | Element | Syntax |
 |---------|--------|
@@ -46,7 +46,8 @@ Rendering is provided by Qt's `QTextDocument` using the GitHub Markdown dialect.
 | Code blocks | ` ```lang ` fenced blocks |
 | Blockquote | `> text` |
 
-> Note: Supported syntax follows Qt's Markdown implementation and may differ from full GitHub Flavored Markdown in some edge cases.
+The renderer also supports tables and strikethrough. Footnote text renders
+without working jump links, and task items render without checkboxes.
 
 ### File Operations
 
@@ -91,7 +92,7 @@ Rendering is provided by Qt's `QTextDocument` using the GitHub Markdown dialect.
 - No status bar (character / word count)
 - No alternate view modes (split view only)
 - No custom CSS for the preview
-- Markdown extensions beyond Qt's GitHub dialect (e.g., MathJax, Mermaid) are not supported
+- MathJax and Mermaid rendering are unavailable.
 
 ## Related Documentation
 

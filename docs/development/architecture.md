@@ -2,8 +2,6 @@
 
 DevTools is a macOS desktop application built from a Tauri 2 host, a Rust
 backend, and a React/TypeScript frontend. macOS provides WebKit through Tauri.
-The application has no Qt host, C++ feature layer, QWebChannel, FFI bridge,
-or sidecar process.
 
 ## Components
 
@@ -42,11 +40,12 @@ application CSP limits the webview to bundled assets, Tauri IPC, and the
 specific local or data sources used by the UI. The frontend does not get an
 arbitrary shell command or general filesystem bridge.
 
-Settings and app data use Tauri's application data directory. On first run,
-the app imports an allowlist from the legacy Qt preferences plist and keeps a
-copy of that source plist for recovery. Passwords and SQLite security-scoped
-bookmarks are not migrated. See the [installation guide](../getting-started/installation.md)
-for backup and recovery steps.
+Tauri's app config directory holds `settings.json`, `regex-settings.json`,
+and `database-history.json`. User phrase templates live under `content/` in
+the app data directory. Both directories resolve to the same Application
+Support folder for a given build. See
+[App data locations](../getting-started/installation.md#app-data-locations) for
+the paths used by the sandboxed distribution and local builds.
 
 ## Build and distribution
 

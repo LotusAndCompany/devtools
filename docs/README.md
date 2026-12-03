@@ -38,11 +38,6 @@ Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
 - [Design files](development/design-files.md)
 - [AI agent harness](development/ai-agent-harness.md)
 
-## Migration
-
-- [Migration history and milestones](migration/README.md)
-- [M6 completion report](migration/completion-report.md)
-
 ## Troubleshooting
 
 - [Common issues](troubleshooting/common-issues.md)
@@ -56,5 +51,5 @@ Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
 ## License
 
 DevTools is licensed under the [Apache License 2.0](../LICENSE). Third-party
-dependency review and notices are a release gate; see the
-[M6 completion report](migration/completion-report.md#release-gate).
+dependency review and notices are part of the
+[release checks](../macos/README.md#before-uploading-an-archive).

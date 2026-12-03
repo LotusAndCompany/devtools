@@ -9,8 +9,8 @@
 - Rust 1.100.0（rustfmt、clippyを含む）
 - Bun 1.3.14
 
-ネイティブホストはTauri 2とRustで実装されています。WebKitはmacOSが提供します。
-Qt、CMake、vcpkg、別途インストールするWebランタイムは不要です。
+ネイティブホストにはTauri 2とRustを使い、WebKitはmacOSが提供します。
+フロントエンドの依存関係をインストールすると、Tauri CLIも入ります。
 
 ## 開発
 

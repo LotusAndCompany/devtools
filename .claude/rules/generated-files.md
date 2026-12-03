@@ -3,12 +3,8 @@ paths:
   - "src-tauri/target/**"
   - "frontend/node_modules/**"
   - "frontend/dist/**"
-  - "build/**"
-  - "build-*/**"
-  - "CMakeFiles/**"
-  - "Testing/**"
-  - "vcpkg_installed/**"
-  - "res/**/*.qm"
+  - "src-tauri/gen/schemas/**"
+  - "docs-site/dist/**"
 ---
 
 # Generated Files Rules

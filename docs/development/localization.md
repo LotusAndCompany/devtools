@@ -10,5 +10,3 @@ When changing a visible string:
 1. Provide both English and Japanese wording.
 2. Check both locales in the affected screen or dialog.
 3. Update tests and user documentation when behavior or instructions change.
-
-There is no Qt Linguist catalog or compiled `.qm` file in the application.

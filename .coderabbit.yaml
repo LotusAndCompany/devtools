@@ -3,7 +3,7 @@ language: "ja"
 tone_instructions: >
   DevTools is a macOS 15+ Apple Silicon desktop app built with Tauri 2, Rust,
   React, and TypeScript. Review native command validation and error handling,
-  data preservation during migration, bridge contract parity, localization,
+  data preservation during updates and retries, bridge contract parity, localization,
   accessibility, and release workflow permissions and secrets.
 
 early_access: false

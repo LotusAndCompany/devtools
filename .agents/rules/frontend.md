@@ -20,8 +20,7 @@ paths:
   src/shared/components/ before adding or recreating primitives.
 - Keep UI components on the configured Base UI API; do not assume Radix
   props such as asChild.
-- Use src/platform/tauri/ as the only native transport; do not add browser or
-  WKWebView host fallbacks.
+- Use src/platform/tauri/ as the only native transport.
 - Preserve the dependency direction: app -> features/platform -> shared;
   features must not import other features.
 - Export feature APIs through index.ts; avoid cross-feature implementation

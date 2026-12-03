@@ -9,8 +9,7 @@
 - Rust 1.100.0 with rustfmt and clippy
 - Bun 1.3.14
 
-The native host is Tauri 2 with Rust. macOS provides WebKit. The app build
-does not use Qt, CMake, or the vcpkg package manager.
+The native host is Tauri 2 with Rust. macOS provides WebKit. The Tauri CLI is installed with the frontend dependencies.
 
 ## Development
 

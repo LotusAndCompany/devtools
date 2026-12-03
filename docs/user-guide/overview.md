@@ -92,7 +92,7 @@ click **Save**. The interface changes immediately.
 
 | Tool | Formats |
 |------|---------|
-| Image Editor | PNG, JPEG, BMP, GIF, WebP in the Open image dialog; other formats depend on Qt image support |
+| Image Editor | PNG, JPEG, BMP, GIF, WebP |
 | Data Conversion | JSON, YAML, TOML |
 
 ### Supported Output Formats
@@ -100,7 +100,7 @@ click **Save**. The interface changes immediately.
 | Tool | Formats |
 |------|---------|
 | QR Code | PNG |
-| Image Editor | Formats supported by the installed Qt image plugins |
+| Image Editor | PNG, JPEG, BMP, GIF, WebP |
 | Data Conversion | JSON, YAML, TOML |
 
 ## System Requirements

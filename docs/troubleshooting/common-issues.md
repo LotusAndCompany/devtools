@@ -20,17 +20,22 @@ signature used for App Store releases. Install the supported public version
 from the [Mac App Store](https://apps.apple.com/jp/app/devtools/id6736692957?mt=12).
 Do not bypass macOS security prompts for an unverified build.
 
-## Legacy settings migration reports an error
+## DevTools fails to start while importing settings
 
-Keep the source plist and the app data backup. Quit DevTools, restore the
-backup if needed, then retry after resolving the reported issue. Do not include
-the plist, database passwords, or personal connection details in a bug report.
+Keep the source settings file and any backup created by the app at
+`migration/qsettings-source.plist` inside its app data folder. If you have a
+known-good backup of the app data, follow
+[Backup and recovery](../getting-started/installation.md#backup-and-recovery)
+to restore it. Once you have corrected the cause of the error, reopen DevTools.
+
+If the issue persists, report the error message and macOS version. Keep settings
+files, database passwords, and connection details out of the report.
 
 ## Database connection fails
 
-Check the server address, port, database name, and account. Credentials are
-entered again after migration; the app does not import saved passwords.
-SQLite files with old security-scoped bookmarks must be selected again.
+For MySQL or PostgreSQL, check the server address, port, database name, and
+account. Enter the password when connecting. For SQLite, select the database
+file again if DevTools cannot access it.
 
 For more support questions, see the [FAQ](faq.md) and
 [installation and recovery guide](../getting-started/installation.md).

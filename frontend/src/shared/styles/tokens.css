@@ -160,7 +160,6 @@
     font-synthesis: none;
     text-rendering: optimizeLegibility;
 
-    /* Mirrors the color values in res/themes/light.json. */
     --palette-main-1: #ffffff;
     --palette-main-2: #f5f5f7;
     --palette-main-3: #ebebf0;
@@ -285,7 +284,6 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    /* Mirrors the color values in res/themes/dark.json. */
     --palette-main-1: #2c2c2e;
     --palette-main-2: #1c1c1e;
     --palette-main-3: #242426;
@@ -360,7 +358,7 @@
     :root:not([data-theme="light"]):not([data-theme="dark"]) {
         color-scheme: dark;
 
-        /* Keep system mode in sync with the same Qlementine dark theme. */
+        /* Keep these values in sync with the explicit dark theme. */
         --palette-main-1: #2c2c2e;
         --palette-main-2: #1c1c1e;
         --palette-main-3: #242426;

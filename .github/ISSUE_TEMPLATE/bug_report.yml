@@ -68,24 +68,14 @@ body:
     validations:
       required: false
 
-  - type: dropdown
+  - type: input
     id: os
     attributes:
       label: "Operating System / オペレーティングシステム"
       description: |
-        Select your operating system.
-        お使いのOSを選択してください。
-      options:
-        - "macOS 15 (Sequoia)"
-        - "macOS 14 (Sonoma)"
-        - "macOS 13 (Ventura)"
-        - "macOS 12 (Monterey)"
-        - "Windows 11"
-        - "Windows 10"
-        - "Ubuntu 24.04"
-        - "Ubuntu 22.04"
-        - "Other Linux / その他のLinux"
-        - "Other / その他"
+        Enter your macOS version.
+        macOSのバージョンを入力してください。
+      placeholder: "e.g., macOS 15.0"
     validations:
       required: true
 
@@ -96,18 +86,7 @@ body:
       description: |
         The version of DevTools you are using.
         使用しているDevToolsのバージョン。
-      placeholder: "e.g., 0.2.0"
-    validations:
-      required: true
-
-  - type: input
-    id: qt-version
-    attributes:
-      label: "Qt Version / Qt バージョン"
-      description: |
-        The version of Qt you are using.
-        使用しているQtのバージョン。
-      placeholder: "e.g., 6.8.0"
+      placeholder: "e.g., 0.9.0"
     validations:
       required: true
 

@@ -30,5 +30,4 @@ and shadcn CLI workflow.
 ## Verify
 
 Run the Rust and frontend checks in [BUILD.md](../../BUILD.md). For changes to
-persisted data or migration, also verify recovery and that original data is
-preserved.
+persisted data, follow the [persistence checks](testing-guide.md#persistence).

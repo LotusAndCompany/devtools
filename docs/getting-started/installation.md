@@ -2,8 +2,7 @@
 
 ## Supported system
 
-DevTools supports macOS 15.0 or later on Apple Silicon (arm64). Windows, Linux,
-and Intel Macs are not in the verified support scope.
+DevTools supports macOS 15.0 or later on Apple Silicon (arm64).
 
 ## Install
 
@@ -12,34 +11,46 @@ Install DevTools from the
 
 ## Update
 
-Install available updates through the Mac App Store. DevTools has no in-app
-updater. Updating the app does not delete its Application Support directory;
-settings and phrase templates remain there.
+Install available updates through the Mac App Store.
 
-Before upgrading from the Qt version, make a backup of:
+## App data locations
 
-- the Qt settings file at ~/Library/Preferences/com.trolltech.unknown-organization.DevTools.plist
-- any user-edited phrase templates in the old content directory
+DevTools stores its settings, connection history, and phrase templates in
+Application Support. The folder depends on how you run the app:
 
-On first launch, Tauri imports allowlisted preferences and database connection
-metadata. It retains the original settings in
-~/Library/Application Support/com.lotusandcompanyinc.dev-tools/migration/qsettings-source.plist.
-Database passwords are not migrated or stored; enter them again when connecting.
-SQLite security-scoped bookmarks are not migrated, so select the database file
-again. The migration keeps the source plist until users remove it themselves.
+- Mac App Store and TestFlight:
+  `~/Library/Containers/com.lotusandcompanyinc.dev-tools/Data/Library/Application Support/com.lotusandcompanyinc.dev-tools`
+- Local development and local Tauri builds:
+  `~/Library/Application Support/com.lotusandcompanyinc.dev-tools`
 
 ## Backup and recovery
 
-Quit the app and copy
-~/Library/Application Support/com.lotusandcompanyinc.dev-tools to a safe location
-before an upgrade. To recover, quit DevTools and restore that directory from the
-backup. If migration reports an error, do not remove the source plist or backup;
-restore the backup and report the failure with logs that contain no settings data.
+Before updating, quit DevTools and copy the app data folder for your build to a
+safe location. To recover, quit DevTools and restore the backup to the same
+location.
+
+### Back up data from an earlier installation
+
+Before updating, also copy these files if they exist:
+
+- The settings file at
+  `~/Library/Preferences/com.trolltech.unknown-organization.DevTools.plist`.
+- Any phrase templates you edited in `content/*.txt` under the folder the
+  earlier app ran from. This location depends on how you launched the app.
+
+At startup, if a current settings file is missing and the source plist is
+accessible, DevTools imports supported preferences, regex settings, and database
+connection history into the missing files. It keeps the source plist. If the
+import fails, keep the source and any backup the app created. See
+[settings import troubleshooting](../troubleshooting/common-issues.md#devtools-fails-to-start-while-importing-settings).
+
+DevTools looks for templates in `content/` under its working directory when
+you use Phrase Generation. If your templates do not appear, copy the saved
+`.txt` files into `content/` in the [app data folder](#app-data-locations)
+while DevTools is closed. Keep any existing templates with the same names.
 
 ## Uninstall
 
-Quit DevTools and move the app from Applications to Trash. To remove app settings
-and templates as well, separately remove
-~/Library/Application Support/com.lotusandcompanyinc.dev-tools after taking any
-needed backup. User-selected files and external databases are not removed by
-uninstalling DevTools.
+Quit DevTools and move the app from Applications to Trash. To remove its
+settings, connection history, and templates, back up the app data folder if you
+need it, then remove the folder for your build. User-selected files and external
