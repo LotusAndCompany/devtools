@@ -54,4 +54,5 @@ bun run test
 bun run --bun build
 ~~~
 
-GitHub Actionsでは、`main` の更新時と手動実行時にmacOSアプリバンドルをビルドします。
+PRでは、Ubuntu上でRustコアとフロントエンドを検証します。`main` の更新時と手動実行時は、
+macOS上でTauriホストを検証し、アプリバンドルをビルドします。

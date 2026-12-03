@@ -54,9 +54,10 @@ the paths used by the sandboxed distribution and local builds.
 ## Build and distribution
 
 Use `bun run tauri:dev` for development and `bun run tauri:build` to create a
-local macOS app bundle. Pull request CI checks Rust and the frontend. GitHub
-Actions builds the app bundle on updates to `main` and on manual dispatch.
-Public releases go through the shared Xcode Archive
-scheme and App Store Connect, with TestFlight for beta testing and App Review
+local macOS app bundle. Pull request CI checks the Rust core and frontend
+on Ubuntu. On updates to `main` and on manual dispatch, GitHub Actions checks
+the Tauri host and builds the app bundle on macOS. Public releases go through
+the shared Xcode Archive scheme and App Store Connect, with TestFlight for
+beta testing and App Review
 before App Store release. The app has no in-app updater; users install updates
 through the Mac App Store.
