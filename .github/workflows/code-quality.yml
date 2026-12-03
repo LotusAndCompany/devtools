@@ -17,6 +17,9 @@ jobs:
   checks:
     name: ${{ github.event_name == 'pull_request' && 'Rust and React checks' || 'Build macOS app bundle' }}
     runs-on: macos-15
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
