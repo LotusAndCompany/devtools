@@ -22,6 +22,13 @@ bun scripts/sync-agent-rules.ts
 Run `bun scripts/sync-agent-rules.ts --check` to check the generated adapters before
 submitting changes to the agent harness.
 
+## Removing a legacy pre-commit hook
+
+An existing checkout can still have a hook that uses the removed
+`.pre-commit-config.yaml`. If a commit fails because that file is missing, run
+`pre-commit uninstall --hook-type pre-commit` from the repository root. If a
+push fails for the same reason, run `pre-commit uninstall --hook-type pre-push`.
+
 ## Shared rule index
 
 | Rule | Purpose |

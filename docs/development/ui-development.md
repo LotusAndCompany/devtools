@@ -79,8 +79,10 @@ without verifying that the configured component supports it.
 - Use Lucide icons. Set data-icon to inline-start or inline-end for icons
   inside Buttons, and hide decorative icons from assistive technology.
 
-ToolStage wraps each screen in a section with data-page set to the tool ID.
-Most screens use a top-level tool-page element. The page ID identifies the active tool.
+`ToolStage` puts each screen in a section with `data-page` set to its page ID.
+Inactive tools that stay mounted have the `hidden` attribute on their section.
+Most tool screens apply the shared `toolPage` class group to their top-level
+container.
 
 ## Design references
 
