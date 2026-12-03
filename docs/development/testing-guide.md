@@ -2,14 +2,17 @@
 
 ## Rust
 
-Rust unit and integration tests live in `src-tauri/src/`. From the repository
-root:
+Rust tests live in `src-tauri/src/` and `src-tauri/core/src/`. Run the
+workspace checks from the repository root:
 
 ~~~sh
 cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --workspace --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml --locked --workspace
 ~~~
+
+To test just the Rust processing without building Tauri, run
+`cargo test --manifest-path src-tauri/Cargo.toml --locked -p devtools-core`.
 
 ## Frontend
 

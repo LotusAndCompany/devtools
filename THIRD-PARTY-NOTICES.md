@@ -4,7 +4,7 @@ These notices cover the 365 Rust normal dependencies selected for `aarch64-apple
 
 `license` values are transcribed from package metadata. Package license and notice texts are included after line-ending and trailing-whitespace normalization; only byte-identical normalized texts are deduplicated. For Rust crates whose published archives omitted a license file, exact upstream license files at the crate source commit are included where available. The declared SPDX license text is included for `plist` and `selectors`, whose source repositories and published archives did not provide license text files. The SPDX license expression remains visible in the package index.
 
-- `src-tauri/Cargo.lock` SHA-256: `0a7fca841b7673909f6fe8502d41488a41d14305f993e03daac695b4229a1274`
+- `src-tauri/Cargo.lock` SHA-256: `06e4119080d9076ed9d8468a81e893271970b93659b2262f4a4c2755a4f31aa9`
 - `frontend/bun.lock` SHA-256: `eae0f6e21317e407947a7f5a6d80e3af1e5f3fa65fc05bfb1dd584f0fdb8a587`
 - Canonical SPDX license text source: [SPDX License List data](https://github.com/spdx/license-list-data/tree/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text).
 

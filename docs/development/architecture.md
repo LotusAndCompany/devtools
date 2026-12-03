@@ -8,7 +8,8 @@ backend, and a React/TypeScript frontend. macOS provides WebKit through Tauri.
 | Area | Implementation |
 |---|---|
 | Window, commands, file dialogs | Tauri 2 |
-| Native feature processing and persistence | Rust in `src-tauri/src/` |
+| Core feature processing | Rust in `src-tauri/core/` |
+| Native integration and persistence | Rust in `src-tauri/src/` |
 | Screens and navigation | React/TypeScript in `frontend/src/` |
 | UI primitives and styling | shadcn/ui on Base UI, Tailwind CSS v4, shared CSS tokens |
 | UI localization | English and Japanese text in the React source |
@@ -29,7 +30,9 @@ and theme values in `frontend/src/index.css`. See the
 styling conventions.
 
 Rust command registration and application setup are in
-`src-tauri/src/lib.rs`; feature operations are in `src-tauri/src/m5.rs`.
+`src-tauri/src/lib.rs`. The host calls the `devtools-core` crate for text and
+data conversion, timestamps, regular expressions, Markdown, QR codes, image
+processing, command generation, and HTTP requests.
 The shared contract parity check compares the TypeScript operation contract
 with the Rust registry. See the [Tauri native bridge](native-bridge.md) for
 the request and event lifecycle.
@@ -51,8 +54,9 @@ the paths used by the sandboxed distribution and local builds.
 ## Build and distribution
 
 Use `bun run tauri:dev` for development and `bun run tauri:build` to create a
-local macOS app bundle. Pull request CI runs Rust and frontend checks and
-builds the app bundle. Public releases go through the shared Xcode Archive
+local macOS app bundle. Pull request CI checks Rust and the frontend. GitHub
+Actions builds the app bundle on updates to `main` and on manual dispatch.
+Public releases go through the shared Xcode Archive
 scheme and App Store Connect, with TestFlight for beta testing and App Review
 before App Store release. The app has no in-app updater; users install updates
 through the Mac App Store.

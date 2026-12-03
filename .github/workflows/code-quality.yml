@@ -2,17 +2,20 @@ name: Tauri Quality
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
-    name: Rust, React, and macOS app bundle
+    name: ${{ github.event_name == 'pull_request' && 'Rust and React checks' || 'Build macOS app bundle' }}
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -36,6 +39,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Check frontend
+        if: github.event_name == 'pull_request'
         working-directory: frontend
         run: |
           bun run lint
@@ -45,14 +49,18 @@ jobs:
           bun run --bun build
 
       - name: Check Rust formatting
+        if: github.event_name == 'pull_request'
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
       - name: Run Rust lint
-        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+        if: github.event_name == 'pull_request'
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --workspace --all-targets -- -D warnings
 
       - name: Run Rust tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml --locked --quiet
+        if: github.event_name == 'pull_request'
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked --workspace --quiet
 
       - name: Build macOS app bundle
+        if: github.event_name != 'pull_request'
         working-directory: frontend
         run: bun run tauri:build -- --target aarch64-apple-darwin --bundles app

@@ -930,7 +930,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "devtools-tauri"
+name = "devtools-core"
 version = "0.1.0"
 dependencies = [
  "ammonia",
@@ -939,12 +939,28 @@ dependencies = [
  "fancy-regex",
  "futures-util",
  "image",
- "plist",
  "pulldown-cmark",
  "qrcode",
  "reqwest",
  "serde",
  "serde-saphyr",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
+name = "devtools-tauri"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "devtools-core",
+ "futures-util",
+ "image",
+ "plist",
+ "reqwest",
+ "serde",
  "serde_json",
  "sqlx",
  "tauri",
@@ -954,7 +970,6 @@ dependencies = [
  "tauri-plugin-opener",
  "tempfile",
  "tokio",
- "toml 1.2.1+spec-1.1.0",
  "uuid",
 ]
 
