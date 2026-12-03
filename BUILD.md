@@ -38,8 +38,8 @@ From the repository root:
 
 ~~~bash
 cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --workspace --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml --locked --workspace
 ~~~
 
 From `frontend/` with Node.js 26 available on `PATH` for Vitest:
@@ -53,4 +53,6 @@ bun run test
 bun run --bun build
 ~~~
 
-The CI workflow also builds the macOS app bundle.
+Pull request CI checks the Rust core and the frontend on Ubuntu. On updates
+to `main` and on manual dispatch, GitHub Actions checks the Tauri host and
+builds the app bundle on macOS.

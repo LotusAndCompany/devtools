@@ -39,8 +39,8 @@ bun run tauri:build
 
 ~~~bash
 cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --workspace --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml --locked --workspace
 ~~~
 
 Vitest の実行に必要な Node.js 26 を `PATH` に追加し、`frontend/` で実行します。
@@ -54,4 +54,5 @@ bun run test
 bun run --bun build
 ~~~
 
-CIではこれらに加え、macOSアプリバンドルをビルドします。
+PRでは、Ubuntu上でRustコアとフロントエンドを検証します。`main` の更新時と手動実行時は、
+macOS上でTauriホストを検証し、アプリバンドルをビルドします。

@@ -19,7 +19,7 @@ const MAX_REGEX_MATCHES: usize = 10_000;
 const MAX_REGEX_OUTPUT_BYTES: usize = 4 * 1024 * 1024;
 const MAX_QR_CONTENT_BYTES: usize = 2_953;
 
-pub(crate) fn convert_data(payload: &Value) -> Result<Value, Failure> {
+pub fn convert_data(payload: &Value) -> Result<Value, Failure> {
     let input = payload["input"].as_str().expect("validated input");
     if input.trim().is_empty() {
         return Ok(json!({"output":"", "message":""}));
@@ -480,7 +480,7 @@ fn flow_yaml(value: &Value) -> String {
     }
 }
 
-pub(crate) fn render_markdown(markdown: &str) -> Result<Value, Failure> {
+pub fn render_markdown(markdown: &str) -> Result<Value, Failure> {
     let mut options = Options::empty();
     options.insert(Options::ENABLE_TABLES);
     options.insert(Options::ENABLE_FOOTNOTES);
@@ -495,7 +495,7 @@ pub(crate) fn render_markdown(markdown: &str) -> Result<Value, Failure> {
     )
 }
 
-pub(crate) fn command_data(payload: &Value) -> Result<Value, Failure> {
+pub fn command_data(payload: &Value) -> Result<Value, Failure> {
     let category = payload["category"].as_str().expect("validated category");
     let functions = command_functions(category)
         .ok_or_else(|| Failure::new("INVALID_INPUT", "Command category is not supported."))?;
@@ -667,7 +667,7 @@ fn command_functions(category: &str) -> Option<Vec<Value>> {
     })
 }
 
-pub(crate) fn generate_qr(payload: &Value) -> Result<(Value, Vec<u8>), Failure> {
+pub fn generate_qr(payload: &Value) -> Result<(Value, Vec<u8>), Failure> {
     let kind = payload["type"].as_str().expect("validated type");
     let parameters = payload["parameters"]
         .as_object()
@@ -760,7 +760,7 @@ pub(crate) fn generate_qr(payload: &Value) -> Result<(Value, Vec<u8>), Failure> 
 const MAX_IMAGE_PIXELS: u64 = 100_000_000;
 const MAX_IMAGE_PREVIEW_BYTES: usize = 768 * 1024;
 
-pub(crate) fn load_image(path: &Path) -> Result<DynamicImage, Failure> {
+pub fn load_image(path: &Path) -> Result<DynamicImage, Failure> {
     let reader = image::ImageReader::open(path)
         .and_then(image::ImageReader::with_guessed_format)
         .map_err(|_| {
@@ -802,7 +802,7 @@ pub(crate) fn load_image(path: &Path) -> Result<DynamicImage, Failure> {
     })
 }
 
-pub(crate) fn image_preview_data_url(image: &DynamicImage) -> Result<String, Failure> {
+pub fn image_preview_data_url(image: &DynamicImage) -> Result<String, Failure> {
     let mut preview = image.thumbnail(1024, 1024).to_rgba8();
     loop {
         let bytes = encode_png(&DynamicImage::ImageRgba8(preview.clone()))?;
@@ -824,7 +824,7 @@ pub(crate) fn image_preview_data_url(image: &DynamicImage) -> Result<String, Fai
     }
 }
 
-pub(crate) fn edit_image(
+pub fn edit_image(
     source: &DynamicImage,
     payload: &Value,
     cancelled: &std::sync::atomic::AtomicBool,
@@ -1074,7 +1074,7 @@ fn color_vector(color: &image::Rgba<u8>, mode: &str) -> [f64; 3] {
     }
 }
 
-pub(crate) fn save_image_bytes(image: &DynamicImage, path: &Path) -> Result<Vec<u8>, Failure> {
+pub fn save_image_bytes(image: &DynamicImage, path: &Path) -> Result<Vec<u8>, Failure> {
     let format = image::ImageFormat::from_path(path).unwrap_or(image::ImageFormat::Png);
     let mut bytes = Cursor::new(Vec::new());
     image
@@ -1083,7 +1083,7 @@ pub(crate) fn save_image_bytes(image: &DynamicImage, path: &Path) -> Result<Vec<
     Ok(bytes.into_inner())
 }
 
-pub(crate) fn split_image(
+pub fn split_image(
     image: &DynamicImage,
     original_path: &Path,
     folder_path: &Path,
@@ -1360,7 +1360,7 @@ fn preview_png(image: GrayImage) -> Result<Vec<u8>, Failure> {
     }
 }
 
-pub(crate) fn evaluate_regex(
+pub fn evaluate_regex(
     payload: &Value,
     cancelled: &std::sync::atomic::AtomicBool,
 ) -> Result<Value, Failure> {
@@ -1506,8 +1506,8 @@ mod tests {
 
     #[test]
     fn matches_qt_data_conversion_fixture() {
-        let fixture_path =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/tauri-convert-data.json");
+        let fixture_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/tauri-convert-data.json");
         let cases: Vec<Value> = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
         for case in cases {
             assert_eq!(convert_data(&case["input"]).unwrap(), case["expected"]);
@@ -1551,7 +1551,8 @@ mod tests {
     #[test]
     fn generates_commands_using_shared_qt_fixtures() {
         let cases: Vec<Value> =
-            serde_json::from_str(include_str!("../../tests/fixtures/tauri-command.json")).unwrap();
+            serde_json::from_str(include_str!("../../../tests/fixtures/tauri-command.json"))
+                .unwrap();
         for case in cases {
             match case.get("errorCode") {
                 Some(code) => assert_eq!(
@@ -1572,9 +1573,10 @@ mod tests {
 
     #[test]
     fn generates_all_qr_contents_from_shared_qt_fixture() {
-        let cases: Vec<Value> =
-            serde_json::from_str(include_str!("../../tests/fixtures/tauri-qr-content.json"))
-                .unwrap();
+        let cases: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/tauri-qr-content.json"
+        ))
+        .unwrap();
         for case in cases {
             assert_eq!(
                 generate_qr(&case["input"]).unwrap().0["content"],
@@ -1586,7 +1588,7 @@ mod tests {
     #[test]
     fn evaluates_regex_using_shared_qt_fixture() {
         let cases: Vec<Value> =
-            serde_json::from_str(include_str!("../../tests/fixtures/tauri-regex.json")).unwrap();
+            serde_json::from_str(include_str!("../../../tests/fixtures/tauri-regex.json")).unwrap();
         for case in cases {
             match case.get("errorCode") {
                 Some(code) => assert_eq!(
@@ -1610,7 +1612,8 @@ mod tests {
     #[test]
     fn sanitizes_markdown_and_replaces_unicode_regex_matches() {
         let case: Value =
-            serde_json::from_str(include_str!("../../tests/fixtures/tauri-markdown.json")).unwrap();
+            serde_json::from_str(include_str!("../../../tests/fixtures/tauri-markdown.json"))
+                .unwrap();
         let html = render_markdown(case["markdown"].as_str().unwrap()).unwrap()["html"]
             .as_str()
             .unwrap()
@@ -1632,7 +1635,7 @@ mod tests {
     #[test]
     fn image_transforms_match_shared_qt_fixtures() {
         let cases: Vec<Value> = serde_json::from_str(include_str!(
-            "../../tests/fixtures/tauri-image-transforms.json"
+            "../../../tests/fixtures/tauri-image-transforms.json"
         ))
         .unwrap();
         for case in cases {
