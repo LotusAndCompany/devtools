@@ -5,39 +5,6 @@ import { watchGuides } from "./scripts/prepare-content.ts";
 import remarkGuideLinks from "./scripts/remark-guide-links.ts";
 
 const base = "/devtools";
-const siteStyles = `
-:root {
-    --sl-color-accent-low: #112f3d;
-    --sl-color-accent: #48b9d8;
-    --sl-color-accent-high: #cbeff8;
-}
-
-:root[data-theme="light"] {
-    --sl-color-accent-low: #dff3f8;
-    --sl-color-accent: #086d88;
-    --sl-color-accent-high: #134857;
-}
-
-.hero {
-    border-bottom: 1px solid var(--sl-color-hairline-light);
-}
-
-.hero img {
-    width: min(100%, 8rem);
-    margin-inline: auto;
-    object-fit: contain;
-}
-
-@media (min-width: 64rem) {
-    .hero {
-        padding-block: 4.5rem;
-    }
-
-    .home-guides .card-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-`;
 
 export default defineConfig({
     site: "https://lotusandcompany.github.io",
@@ -62,7 +29,6 @@ export default defineConfig({
                     href: "https://github.com/LotusAndCompany/devtools",
                 },
             ],
-            head: [{ tag: "style", content: siteStyles }],
             sidebar: [
                 {
                     label: "Getting started",

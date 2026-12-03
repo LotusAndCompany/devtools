@@ -1,3 +1,4 @@
+import { toolPage, toolbarRow, mutedText } from "@/shared/layout-classes";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -135,9 +136,9 @@ export function ImagePage({
     };
 
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Image Editor", "画像編集")} />
-            <div className="toolbar-row">
+            <div className={toolbarRow}>
                 <Button variant="outline" onClick={() => runUiEffect(open())} disabled={busy}>
                     {text(locale, "Open image", "画像を開く")}
                 </Button>
@@ -161,19 +162,19 @@ export function ImagePage({
                 <Button onClick={() => runUiEffect(save())} disabled={busy || !image}>
                     {text(locale, "Save image", "画像を保存")}
                 </Button>
-                <span className="muted-text">
+                <span className={mutedText}>
                     {fileName}
                     {image ? ` · ${width} × ${height}` : ""}
                 </span>
             </div>
             <OutputMessage locale={locale} error={error} onDismiss={() => setError("")} />
-            <div className="image-editor-layout">
+            <div className="grid grid-cols-[minmax(0,_1.2fr)_minmax(310px,_0.8fr)] gap-(--space-16) items-start [@media(max-width:900px)]:grid-cols-1">
                 <ImagePreview
                     locale={locale}
                     image={image}
                     onChooseTransparentPoint={chooseTransparentPoint}
                 />
-                <div className="image-controls">
+                <div className="flex flex-col gap-(--space-12) [&_.input-card]:[--card-spacing:var(--space-12)] [&_.code-area]:min-h-[70px]">
                     <ImageEditControls
                         locale={locale}
                         busy={busy}

@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
-import appStyles from "./src/app/styles.ts";
 
 const frontendRoot = fileURLToPath(new URL(".", import.meta.url));
 const sourceRoot = path.resolve(frontendRoot, "src");
@@ -65,15 +64,6 @@ export default defineConfig(({ mode }) => {
         base: "./",
         plugins: [
             react(),
-            {
-                name: "devtools-inline-styles",
-                transformIndexHtml: {
-                    order: "pre",
-                    handler() {
-                        return [{ tag: "style", children: appStyles, injectTo: "head" }];
-                    },
-                },
-            },
             tailwindcss(),
             {
                 name: "devtools-content-security-policy",
@@ -128,10 +118,15 @@ export default defineConfig(({ mode }) => {
                         typeof index.source === "string"
                             ? index.source
                             : new TextDecoder().decode(index.source);
-                    index.source = htmlSource.replace(
-                        /<script type="module" crossorigin src="([^"]+)"><\/script>/,
-                        '<script defer src="$1"></script>',
-                    );
+                    index.source = htmlSource
+                        .replace(
+                            /<script type="module" crossorigin src="([^"]+)"><\/script>/,
+                            '<script defer src="$1"></script>',
+                        )
+                        .replace(
+                            /<link rel="stylesheet" crossorigin href="([^"]+)">/,
+                            '<link rel="stylesheet" href="$1">',
+                        );
                 },
             },
         ],
@@ -151,6 +146,8 @@ export default defineConfig(({ mode }) => {
         build: {
             outDir: path.resolve(frontendRoot, "dist"),
             emptyOutDir: true,
+            // Keep the stylesheet as an asset for the standalone IIFE build.
+            cssCodeSplit: false,
             rollupOptions: {
                 output: {
                     entryFileNames: "assets/app.js",

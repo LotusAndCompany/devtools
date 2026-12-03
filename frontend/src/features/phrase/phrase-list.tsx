@@ -1,3 +1,4 @@
+import { toolCard, toolbarRow } from "@/shared/layout-classes";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader } from "@/shared/components/ui/empty";
@@ -22,14 +23,17 @@ interface PhraseListProps {
 
 export function PhraseList({ locale, templates, filename, onNew, onSelect }: PhraseListProps) {
     return (
-        <Card role="complementary" className="input-card template-list">
-            <CardHeader className="toolbar-row">
+        <Card
+            role="complementary"
+            className={[toolCard, "flex flex-col gap-(--space-8)"].join(" ")}
+        >
+            <CardHeader className={toolbarRow}>
                 <CardTitle>{text(locale, "Templates", "定型文一覧")}</CardTitle>
                 <Button variant="outline" onClick={onNew}>
                     {text(locale, "New", "新規")}
                 </Button>
             </CardHeader>
-            <CardContent className="template-list-content">
+            <CardContent className="flex flex-col gap-(--space-8)">
                 {templates.length === 0 ? (
                     <Empty className="template-empty">
                         <EmptyHeader>
@@ -43,7 +47,7 @@ export function PhraseList({ locale, templates, filename, onNew, onSelect }: Phr
                         </EmptyHeader>
                     </Empty>
                 ) : (
-                    <ItemGroup className="template-items">
+                    <ItemGroup className="gap-(--space-8)">
                         {templates.map((item) => {
                             const selected = filename === item.filename;
                             return (
@@ -59,7 +63,7 @@ export function PhraseList({ locale, templates, filename, onNew, onSelect }: Phr
                                             onClick={() => onSelect(item)}
                                         />
                                     }
-                                    className="template-item"
+                                    className="justify-start rounded-(--radius-control) text-left cursor-pointer hover:bg-secondary-hover data-[active=true]:border-ring [&_[data-slot=item-title]]:text-(length:--font-size-caption) [&_[data-slot=item-description]]:text-muted-foreground [&_[data-slot=item-description]]:text-(length:--font-size-micro)"
                                 >
                                     <ItemContent>
                                         <ItemTitle>{String(item.title)}</ItemTitle>

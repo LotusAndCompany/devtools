@@ -1,3 +1,4 @@
+import { toolPage, toolbarRow, twoColumn, toolCard, codeArea } from "@/shared/layout-classes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -110,9 +111,9 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
     }, [attachPreviewScroll]);
     useEffect(() => watchMarkdownPreviewTheme(applyPreviewTheme), [applyPreviewTheme]);
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Markdown Preview", "Markdownプレビュー")} />
-            <div className="toolbar-row">
+            <div className={toolbarRow}>
                 <Button variant="outline" onClick={() => runUiEffect(open())} disabled={busy}>
                     {text(locale, "Open", "開く")}
                 </Button>
@@ -126,7 +127,10 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
                 >
                     {text(locale, "Export HTML", "HTMLを出力")}
                 </Button>
-                <Field orientation="horizontal" className="markdown-sync">
+                <Field
+                    orientation="horizontal"
+                    className="w-auto flex-row items-center gap-(--space-8) text-muted-foreground text-(length:--font-size-caption)"
+                >
                     <Checkbox
                         id="markdown-sync-scroll"
                         checked={syncScroll}
@@ -137,13 +141,18 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
                     </FieldLabel>
                 </Field>
             </div>
-            <div className="two-column markdown-columns">
-                <Card className="input-card markdown-editor-card">
-                    <CardContent className="markdown-editor-content">
+            <div className={[twoColumn, "min-h-[420px]"].join(" ")}>
+                <Card
+                    className={[
+                        toolCard,
+                        "flex min-w-0 flex-col [&_[data-slot=field]]:flex-1 [&_.code-area]:flex-1 [&_.code-area]:min-h-[330px]",
+                    ].join(" ")}
+                >
+                    <CardContent className="flex flex-1 min-h-0 flex-col">
                         <FormField label={text(locale, "Editor", "エディター")}>
                             <Textarea
                                 ref={editorRef}
-                                className="code-area markdown-editor"
+                                className={codeArea}
                                 value={markdown}
                                 onChange={(event) => setMarkdown(event.target.value)}
                                 onScroll={syncEditorToPreview}
@@ -153,13 +162,16 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
                         </FormField>
                     </CardContent>
                 </Card>
-                <Card className="input-card preview-panel">
+                <Card
+                    className={[toolCard, "flex min-h-[350px] flex-col gap-(--space-8)"].join(" ")}
+                >
                     <CardHeader>
                         <CardTitle>{text(locale, "Preview", "プレビュー")}</CardTitle>
                     </CardHeader>
-                    <CardContent className="preview-panel-content">
+                    <CardContent className="flex flex-1 min-h-0 flex-col">
                         <iframe
                             ref={previewRef}
+                            className="min-h-[330px] w-full flex-1 rounded-(--radius-control) border border-border bg-card"
                             title={text(locale, "Markdown preview", "Markdownプレビュー")}
                             sandbox="allow-same-origin"
                             referrerPolicy="no-referrer"

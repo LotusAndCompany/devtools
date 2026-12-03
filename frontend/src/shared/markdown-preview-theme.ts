@@ -1,40 +1,37 @@
-import previewStyles from "@/shared/styles/markdown-preview";
+import previewStyles from "./markdown-preview.css?inline";
+
+export const markdownContent = "markdown-preview-content";
+
+const previewTokens = new Set(
+    Array.from(previewStyles.matchAll(/var\((--[\w-]+)/g), ([, token]) => token),
+);
 
 export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
-    const iframeDocument = frame?.contentDocument;
-    if (!iframeDocument?.head) return;
-    iframeDocument.body?.classList.add("markdown-preview-content");
+    const preview = frame?.contentDocument;
+    if (!preview?.body) return;
 
-    const rootStyles = getComputedStyle(document.documentElement);
-    const color = (name: string) => rootStyles.getPropertyValue(name).trim();
-    const previewTokens = new Set(
-        Array.from(previewStyles.matchAll(/var\((--[\w-]+)/g), ([, token]) => token),
-    );
-    const tokenDeclarations = Array.from(previewTokens, (token) => {
-        const value = color(token);
-        return value ? `${token}: ${value};` : "";
-    })
-        .filter(Boolean)
-        .join("\n");
-    const style =
-        iframeDocument.getElementById("devtools-preview-theme") ??
-        iframeDocument.createElement("style");
-    style.id = "devtools-preview-theme";
-    style.textContent = `:root { color-scheme: ${rootStyles.colorScheme}; ${tokenDeclarations} }\n${previewStyles}`;
-    if (!style.parentElement) iframeDocument.head.appendChild(style);
+    const appTheme = getComputedStyle(document.documentElement);
+    const previewTheme = preview.documentElement.style;
+    previewTheme.colorScheme = appTheme.colorScheme;
+    for (const token of previewTokens) {
+        previewTheme.setProperty(token, appTheme.getPropertyValue(token).trim());
+    }
+    preview.body.classList.add(markdownContent);
+
+    if (!preview.getElementById("devtools-preview-theme")) {
+        const style = preview.createElement("style");
+        style.id = "devtools-preview-theme";
+        style.textContent = previewStyles;
+        preview.head.appendChild(style);
+    }
 }
 
 export function watchMarkdownPreviewTheme(applyPreviewTheme: () => void) {
     const observer = new MutationObserver(applyPreviewTheme);
     observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["data-theme"],
+        attributeFilter: ["class"],
     });
-    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
-    colorScheme.addEventListener("change", applyPreviewTheme);
     applyPreviewTheme();
-    return () => {
-        observer.disconnect();
-        colorScheme.removeEventListener("change", applyPreviewTheme);
-    };
+    return () => observer.disconnect();
 }

@@ -93,7 +93,10 @@ function DateTimeInput({
     const [visibleMonth, setVisibleMonth] = useState(() => monthStart(selectedDate ?? new Date()));
 
     return (
-        <div data-slot="date-time-input" className="date-time-input">
+        <div
+            data-slot="date-time-input"
+            className="grid grid-cols-[minmax(0,_1fr)_auto] items-center gap-(--space-8) [&_[data-slot=input]]:min-w-0"
+        >
             <Input
                 id={id}
                 value={value}

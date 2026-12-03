@@ -1,3 +1,4 @@
+import { toolCard, buttonRow } from "@/shared/layout-classes";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { FormField } from "@/shared/components/form-field";
@@ -35,8 +36,8 @@ export function PhraseEditor({
     onDismissError,
 }: PhraseEditorProps) {
     return (
-        <Card className="input-card">
-            <CardContent className="phrase-editor-content">
+        <Card className={toolCard}>
+            <CardContent className="flex flex-col gap-(--space-12)">
                 <FormField label={text(locale, "Title", "タイトル")}>
                     <Input value={title} onChange={(event) => onTitleChange(event.target.value)} />
                 </FormField>
@@ -46,7 +47,7 @@ export function PhraseEditor({
                     onChange={onContentChange}
                     rows={16}
                 />
-                <div className="button-row">
+                <div className={buttonRow}>
                     <Button onClick={onSave} disabled={busy}>
                         {text(locale, "Save template", "定型文を保存")}
                     </Button>

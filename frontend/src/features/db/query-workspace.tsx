@@ -1,3 +1,4 @@
+import { actionRow } from "@/shared/layout-classes";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
@@ -31,20 +32,20 @@ export function QueryWorkspace({
     onExecute,
 }: QueryWorkspaceProps) {
     return (
-        <div className="db-workspace">
-            <Card className="db-query-card">
-                <CardContent className="db-query-card-content">
+        <div className="flex flex-col gap-(--space-12)">
+            <Card className="min-h-0">
+                <CardContent className="flex min-w-0 flex-col">
                     <Tabs
-                        className="db-query-tabs"
+                        className="flex flex-col min-h-0 [&_[data-slot=tabs-list]]:overflow-x-auto"
                         value={activeId}
                         onValueChange={(value) => onActiveChange(String(value))}
                     >
-                        <div className="db-query-tabs-header">
+                        <div className="flex min-w-0 items-center gap-(--space-8) [&_[data-slot=tabs-list]]:min-w-0 [&_[data-slot=tabs-list]]:flex-1">
                             <TabsList>
                                 {tabs.map((queryTab) => (
                                     <TabsTrigger
                                         key={queryTab.id}
-                                        className="feature-tab db-query-tab"
+                                        className="feature-tab inline-flex items-center gap-(--space-8)"
                                         value={queryTab.id}
                                     >
                                         {queryTab.title}
@@ -74,7 +75,7 @@ export function QueryWorkspace({
                         {tabs.map((queryTab) => (
                             <TabsContent
                                 key={queryTab.id}
-                                className="db-query-panel"
+                                className="flex min-h-0 flex-col gap-(--space-12) pt-(--space-12) [&[hidden]]:hidden! [&_.code-area]:min-h-[180px]"
                                 value={queryTab.id}
                             >
                                 <Area
@@ -83,7 +84,7 @@ export function QueryWorkspace({
                                     onChange={(sql) => onQueryChange(queryTab.id, sql)}
                                     rows={9}
                                 />
-                                <div className="action-row">
+                                <div className={actionRow}>
                                     <Button onClick={onExecute} disabled={!connected || busy}>
                                         {text(locale, "Execute", "実行")}
                                     </Button>

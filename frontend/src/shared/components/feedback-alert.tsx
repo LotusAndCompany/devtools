@@ -17,7 +17,10 @@ export function FeedbackAlert({
     dismissLabel = "Dismiss",
 }: FeedbackAlertProps) {
     return (
-        <Alert className="feedback-message" role="alert">
+        <Alert
+            className="mx-0 my-(--space-12) [&_[data-slot=alert-description]]:text-(length:--font-size-caption)"
+            role="alert"
+        >
             <TriangleAlertIcon aria-hidden="true" />
             <AlertTitle>{title}</AlertTitle>
             <AlertDescription>{description}</AlertDescription>

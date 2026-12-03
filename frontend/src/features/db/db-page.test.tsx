@@ -93,9 +93,7 @@ describe("DatabasePage", () => {
         fireEvent.change(await screen.findByLabelText("Password"), {
             target: { value: "secret" },
         });
-        const passwordForm = screen
-            .getByLabelText("Password")
-            .closest(".db-connect-form") as HTMLElement;
+        const passwordForm = screen.getByRole("group", { name: "Saved connection password" });
         fireEvent.click(within(passwordForm).getByRole("button", { name: "Connect" }));
 
         await waitFor(() => expect(connections).toEqual([{ historyIndex: 0, password: "secret" }]));

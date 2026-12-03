@@ -143,7 +143,7 @@ function SettingsForm({
         );
     };
     return (
-        <div className="settings-page flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
             <FormField label={labels.language} nativeLabel={false}>
                 <SelectControl
                     disabled={loading || saving}
@@ -183,7 +183,11 @@ function SettingsForm({
             {(Object.keys(labels) as Array<keyof AppSettings>)
                 .filter((key) => key !== "language" && key !== "theme")
                 .map((key) => (
-                    <Field key={key} orientation="horizontal" className="settings-toggle">
+                    <Field
+                        key={key}
+                        orientation="horizontal"
+                        className="flex items-center justify-between gap-(--space-16) min-h-[42px] px-0 py-(--space-8) border-b border-border text-foreground text-(length:--font-size-label) cursor-pointer"
+                    >
                         <FieldLabel htmlFor={`settings-${key}`}>{labels[key]}</FieldLabel>
                         <Switch
                             id={`settings-${key}`}
@@ -201,7 +205,7 @@ function SettingsForm({
                     description={error}
                 />
             )}
-            <DialogFooter className="settings-actions">
+            <DialogFooter className="flex items-center justify-end gap-(--space-8) mt-0">
                 <DialogClose render={<Button variant="outline" disabled={saving} />}>
                     {locale === "ja" ? "キャンセル" : "Cancel"}
                 </DialogClose>

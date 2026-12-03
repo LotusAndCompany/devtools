@@ -1,3 +1,11 @@
+import {
+    toolPage,
+    toolCard,
+    toolbarRow,
+    codeInput,
+    actionRow,
+    mutedText,
+} from "@/shared/layout-classes";
 import { useEffect, useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
@@ -129,11 +137,11 @@ export function RegexPage({ locale, run }: ToolPageProps) {
     ];
     const insert = (value: string) => setPattern((current) => current + value);
     return (
-        <div className="tool-page">
+        <div className={toolPage}>
             <Heading title={text(locale, "Regex Tester", "正規表現テスター")} />
-            <div className="regex-layout">
-                <Card className="input-card">
-                    <CardHeader className="toolbar-row">
+            <div className="grid grid-cols-[minmax(0,_1fr)_minmax(300px,_0.9fr)] gap-(--space-16) items-start [&>.input-card]:flex [&>.input-card]:flex-col [&>.input-card]:gap-(--space-12) [&_.code-area]:min-h-[220px] [@media(max-width:900px)]:grid-cols-1">
+                <Card className={toolCard}>
+                    <CardHeader className={toolbarRow}>
                         <FormField label={text(locale, "Preset", "プリセット")} nativeLabel={false}>
                             <SelectControl
                                 className="w-auto min-w-[120px]"
@@ -166,10 +174,10 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             {text(locale, "Copy pattern", "パターンをコピー")}
                         </Button>
                     </CardHeader>
-                    <CardContent className="regex-input-content">
+                    <CardContent className="flex flex-col gap-(--space-12)">
                         <FormField label={text(locale, "Pattern", "パターン")}>
                             <Input
-                                className="code-input"
+                                className={codeInput}
                                 value={pattern}
                                 onChange={(event) => setPattern(event.target.value)}
                                 placeholder="(\\w+)"
@@ -179,7 +187,7 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             <FieldLegend variant="label">
                                 {text(locale, "Flags", "オプション")}
                             </FieldLegend>
-                            <FieldGroup className="flag-grid">
+                            <FieldGroup className="grid grid-cols-2 gap-y-(--space-2) gap-x-(--space-12)">
                                 {flags.map(([key, en, ja]) => (
                                     <Field key={key} orientation="horizontal">
                                         <Checkbox
@@ -203,7 +211,7 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             onChange={setInput}
                             rows={14}
                         />
-                        <div className="action-row">
+                        <div className={actionRow}>
                             <Button onClick={() => runUiEffect(evaluate())} disabled={busy}>
                                 {text(locale, "Test pattern", "テスト")}
                             </Button>
@@ -217,11 +225,11 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                         </div>
                     </CardContent>
                 </Card>
-                <div className="regex-results">
-                    <Card role="region" className="input-card">
-                        <CardHeader className="toolbar-row">
+                <div className="flex flex-col gap-(--space-12) [&_[data-slot=card-content]]:flex [&_[data-slot=card-content]]:flex-col [&_[data-slot=card-content]]:gap-(--space-12) [&_.input-card]:shadow-[none]">
+                    <Card role="region" className={toolCard}>
+                        <CardHeader className={toolbarRow}>
                             <CardTitle>{text(locale, "Matches", "マッチ")}</CardTitle>
-                            <span className="muted-text">{matches.length}</span>
+                            <span className={mutedText}>{matches.length}</span>
                         </CardHeader>
                         <CardContent>
                             {matches.length === 0 ? (
@@ -237,13 +245,13 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                                     </EmptyHeader>
                                 </Empty>
                             ) : (
-                                <ItemGroup className="match-list">
+                                <ItemGroup className="max-h-[360px] gap-(--space-8) overflow-auto">
                                     {matches.map((match, index) => (
                                         <Item
                                             key={index}
                                             variant="muted"
                                             size="sm"
-                                            className="match-item"
+                                            className="rounded-(--radius-control) [&_[data-slot=item-title]]:wrap-anywhere [&_[data-slot=item-title]]:text-(length:--font-size-caption) [&_[data-slot=item-title]]:font-(family-name:--font-family-mono) [&_[data-slot=item-title]]:overflow-visible [&_[data-slot=item-title]]:[text-overflow:clip] [&_[data-slot=item-title]]:whitespace-normal [&_code]:wrap-anywhere [&_code]:text-(length:--font-size-caption) [&_code]:font-(family-name:--font-family-mono) [&_[data-slot=item-description]]:text-muted-foreground [&_[data-slot=item-description]]:text-(length:--font-size-micro)"
                                         >
                                             <ItemContent>
                                                 <ItemTitle className="match-value">
@@ -266,14 +274,14 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             )}
                         </CardContent>
                     </Card>
-                    <Card role="region" className="input-card">
+                    <Card role="region" className={toolCard}>
                         <CardHeader>
                             <CardTitle>{text(locale, "Replacement", "置換")}</CardTitle>
                         </CardHeader>
-                        <CardContent className="regex-replacement-content">
+                        <CardContent className="flex flex-col gap-(--space-12)">
                             <FormField label={text(locale, "Replacement pattern", "置換文字列")}>
                                 <Input
-                                    className="code-input"
+                                    className={codeInput}
                                     value={replacement}
                                     onChange={(event) => setReplacement(event.target.value)}
                                     placeholder="$1"
@@ -294,8 +302,8 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             </Button>
                         </CardContent>
                     </Card>
-                    <Card role="region" className="input-card">
-                        <CardHeader className="toolbar-row">
+                    <Card role="region" className={toolCard}>
+                        <CardHeader className={toolbarRow}>
                             <CardTitle>
                                 {text(locale, "Quick reference", "クイックリファレンス")}
                             </CardTitle>
@@ -309,7 +317,7 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             </CardAction>
                         </CardHeader>
                         {quickReference && (
-                            <CardContent className="quick-reference">
+                            <CardContent className="grid grid-cols-2 gap-(--space-4) [&_code]:min-w-[50px] [&_code]:text-(length:--font-size-micro) [&_span]:text-muted-foreground [&_span]:text-(length:--font-size-micro)">
                                 {[
                                     ["\\d", text(locale, "Digit", "数字")],
                                     ["\\w", text(locale, "Word character", "単語文字")],

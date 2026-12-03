@@ -1,4 +1,6 @@
+import { toolCard, emptyState } from "@/shared/layout-classes";
 import type { MouseEvent } from "react";
+import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader } from "@/shared/components/ui/empty";
 import { text } from "@/shared/tool-page";
@@ -12,10 +14,17 @@ interface ImagePreviewProps {
 
 export function ImagePreview({ locale, image, onChooseTransparentPoint }: ImagePreviewProps) {
     return (
-        <Card className="image-preview-panel input-card p-0">
-            <CardContent className="image-preview-content p-0">
+        <Card
+            className={cn(
+                toolCard,
+                "sticky top-0 grid min-h-[300px] max-h-[75vh] place-items-center overflow-auto border-dashed rounded-(--radius-tile) bg-card [background-image:repeating-conic-gradient(var(--muted)_0%_25%,transparent_0%_50%)] [background-size:18px_18px] [@media(max-width:900px)]:static",
+                "p-0",
+            )}
+        >
+            <CardContent className="p-0">
                 {image ? (
                     <img
+                        className="block max-h-[72vh] max-w-full cursor-crosshair object-contain"
                         src={image}
                         alt={text(
                             locale,
@@ -25,7 +34,7 @@ export function ImagePreview({ locale, image, onChooseTransparentPoint }: ImageP
                         onClick={onChooseTransparentPoint}
                     />
                 ) : (
-                    <Empty className="empty-state">
+                    <Empty className={emptyState}>
                         <EmptyHeader>
                             <EmptyDescription>
                                 {text(
