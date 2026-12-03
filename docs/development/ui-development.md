@@ -52,6 +52,9 @@ Do not run `init`, apply a preset, or add every component for routine UI work.
 Do not use `--overwrite` unless explicitly requested. Initialization or
 preset application can replace the project's theme; overwriting can replace
 local component changes. Preserve `bun.lock` when changing dependencies.
+If a registry item includes stylesheet changes, preview them with
+`--dry-run` and apply the rules manually to the TypeScript style modules.
+The CLI has no standalone stylesheet to edit.
 
 Use Base UI APIs from this project. For custom triggers, follow the existing
 component's `render` pattern; do not copy Radix examples that use `asChild`
@@ -91,24 +94,22 @@ components described above.
 
 ## Layout and styles
 
-Global styles are loaded from `frontend/src/shared/styles/index.css`. It
-imports Tailwind, theme tokens, common layout styles, and each feature's
-stylesheet.
+Vite assembles Tailwind, theme tokens, common layout styles, and feature
+rules from `frontend/src/app/styles.ts` into a `<style>` element in the
+HTML entry.
 
 - Use shared layout classes from
-  `frontend/src/shared/styles/components.css` before creating another global
+  `frontend/src/shared/styles/components.ts` before creating another global
   pattern. Common classes include `tool-page`, `input-card`, `result-card`,
   `toolbar-row`, `button-row`, `action-row`, `form-grid`, and `two-column`.
 - Put app-wide theme variables and design tokens in
-  `frontend/src/shared/styles/tokens.css`. It defines the Tailwind v4 theme
+  `frontend/src/shared/styles/tokens.ts`. It defines the Tailwind v4 theme
   mapping, light/dark/system palettes, semantic colors, spacing, typography,
   radii, and shadows.
 - Put screen-specific layout and visual rules in
-  `frontend/src/features/feature-name/styles.css`. Scope selectors to the page
-  root with `:where([data-page="tool-id"])`.
-- Add an import for a new feature stylesheet to
-  `frontend/src/shared/styles/index.css`; creating the file alone does not
-  load it.
+  `frontend/src/features/feature-name/styles.ts` as a template literal.
+  Scope selectors to the page root with `:where([data-page="tool-id"])`
+  and register new style modules in `frontend/src/app/styles.ts`.
 - Use Tailwind utilities for simple local composition and semantic colors
   such as `bg-background`, `text-foreground`, `text-muted-foreground`,
   `border-border`, and `bg-primary`. In CSS, use matching variables such as

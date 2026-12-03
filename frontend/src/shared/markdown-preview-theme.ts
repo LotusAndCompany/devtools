@@ -1,4 +1,4 @@
-import previewStyles from "@/shared/styles/markdown-preview.css?inline";
+import previewStyles from "@/shared/styles/markdown-preview";
 
 export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
     const iframeDocument = frame?.contentDocument;

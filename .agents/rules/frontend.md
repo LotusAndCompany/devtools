@@ -27,11 +27,12 @@ paths:
   imports.
 - Keep tool label, icon, native ID, component, and lifetime policy in
   src/app/tool-registry.ts.
-- Add feature styles beside the feature, scope them with its data-page value,
-  and import the stylesheet from src/shared/styles/index.css.
-- Use shared layout classes from src/shared/styles/components.css and
-  semantic theme tokens from src/shared/styles/tokens.css. Do not introduce
-  feature-only global selectors or raw palette colors.
+- Use Tailwind utilities and semantic theme tokens. For selectors shared
+  within a feature, keep the rules in its styles.ts, scope them with the
+  data-page value, and register them in src/app/styles.ts.
+- Use shared layout classes from src/shared/styles/components.ts and semantic
+  theme tokens from src/shared/styles/tokens.ts. The Vite build embeds styles
+  in the HTML entry. Keep source and output free of standalone CSS files.
 - Keep bridge operations typed through the shared contract and use the shared
   Effect runner for asynchronous UI operations.
 - Run bun run lint, bun run format:check, bun run --bun typecheck,

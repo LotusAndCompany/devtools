@@ -37,7 +37,7 @@ Use `.agents/rules/` only for path-scoped or domain-specific guidance.
 Run this after editing `AGENTS.md` or `.agents/rules/*.md`:
 
 ```bash
-scripts/sync-agent-rules.py
+bun scripts/sync-agent-rules.ts
 ```
 
 The script regenerates:
@@ -47,5 +47,5 @@ The script regenerates:
 Run the full harness validation with:
 
 ```bash
-scripts/check-agent-harness.sh
+bun scripts/sync-agent-rules.ts --check
 ```

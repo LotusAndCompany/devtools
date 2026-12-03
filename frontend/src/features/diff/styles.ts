@@ -1,3 +1,4 @@
+export default `
 :where([data-page="diff"]) .diff-table {
     overflow: auto;
     border: var(--border-width) solid var(--border);
@@ -77,3 +78,4 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+`;

@@ -1,3 +1,4 @@
+export default `
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -429,3 +430,4 @@
         --palette-diff-removed: #3a2020;
     }
 }
+`;

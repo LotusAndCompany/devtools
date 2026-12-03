@@ -1,3 +1,4 @@
+export default `
 :where([data-page="phrase"]) .phrase-layout {
     display: grid;
     grid-template-columns: minmax(220px, 0.65fr) minmax(0, 1.35fr);
@@ -54,3 +55,4 @@
         grid-template-columns: 1fr;
     }
 }
+`;

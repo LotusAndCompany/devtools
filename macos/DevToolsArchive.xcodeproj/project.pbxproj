@@ -102,8 +102,8 @@
 			outputFileListPaths = ();
 			outputPaths = ();
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "/bin/bash \"${PROJECT_DIR}/../scripts/build-tauri-xcode-archive.sh\"\n";
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:$PATH\"\nexec bun \"${PROJECT_DIR}/../scripts/build-tauri-xcode-archive.ts\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

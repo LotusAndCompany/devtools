@@ -1,3 +1,4 @@
+export default `
 :where([data-page="db"]) .database-toolbar {
     display: flex;
     align-items: center;
@@ -209,3 +210,4 @@
         grid-template-columns: 1fr;
     }
 }
+`;

@@ -1,3 +1,4 @@
+export default `
 .markdown-preview-content {
     margin: 0;
     padding: var(--space-12);
@@ -130,3 +131,4 @@
     max-width: 100%;
     height: auto;
 }
+`;

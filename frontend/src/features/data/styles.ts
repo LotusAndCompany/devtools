@@ -1,3 +1,4 @@
+export default `
 :where([data-page="data"]) .data-panels {
     align-items: start;
 }
@@ -26,3 +27,4 @@
 :where([data-page="data"]) .data-panel .code-area {
     height: min(54vh, 530px);
 }
+`;

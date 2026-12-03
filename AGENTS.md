@@ -12,7 +12,7 @@ This file is intentionally short. Detailed path-scoped guidance lives in
   paths front matter matches files you will inspect or edit.
 - OpenCode loads the shared rules through opencode.json.
 - After editing this file or .agents/rules/*.md, run
-  scripts/sync-agent-rules.py.
+  bun scripts/sync-agent-rules.ts.
 
 ## Rule Index
 

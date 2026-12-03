@@ -2,6 +2,10 @@ import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promi
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { AstroIntegration } from "astro";
+
+type ServerSetup = Parameters<NonNullable<AstroIntegration["hooks"]["astro:server:setup"]>>[0];
+
 const docs = new URL("../../docs/", import.meta.url);
 const publicAssets = new URL("../public/", import.meta.url);
 const output = new URL("../src/content/docs/guides/", import.meta.url);
@@ -10,7 +14,7 @@ const firstGuides = ["overview.md", "architecture.md", "native-bridge.md", "addi
 const sections = ["getting-started", "user-guide", "development", "troubleshooting"];
 const docsRoot = fileURLToPath(docs);
 
-async function stageGuide(path) {
+async function stageGuide(path: string) {
     const source = await readFile(resolve(docsRoot, path), "utf8");
     const heading = source.match(/^# (.+)\r?\n/);
     if (!heading) throw new Error(`docs/${path} must begin with a level-one heading`);
@@ -25,7 +29,10 @@ async function stageGuide(path) {
     );
 }
 
-export function watchGuides(watcher, logger) {
+export function watchGuides(
+    watcher: ServerSetup["server"]["watcher"],
+    logger: ServerSetup["logger"],
+) {
     let pending = Promise.resolve();
     watcher.add(sections.map((section) => resolve(docsRoot, section)));
     watcher.on("all", (event, file) => {
@@ -37,7 +44,9 @@ export function watchGuides(watcher, logger) {
             .then(() =>
                 event === "unlink" ? rm(new URL(path, output), { force: true }) : stageGuide(path),
             )
-            .catch((error) => logger.error(error.message));
+            .catch((error: unknown) =>
+                logger.error(error instanceof Error ? error.message : String(error)),
+            );
     });
 }
 

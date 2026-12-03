@@ -1,3 +1,4 @@
+export default `
 @layer components {
     :where([data-page="welcome"]) .welcome-page {
         max-width: var(--content-max-width);
@@ -64,3 +65,4 @@
         }
     }
 }
+`;

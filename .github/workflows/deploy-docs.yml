@@ -48,12 +48,7 @@ jobs:
         run: bun run build
 
       - name: Verify HTML and search output
-        run: |
-          test -s dist/index.html
-          test -s dist/guides/development/native-bridge/index.html
-          test -s dist/pagefind/pagefind.js
-          grep -Fq 'href="/devtools/guides/development/architecture/"' dist/guides/development/native-bridge/index.html
-          grep -Fq 'href="https://github.com/LotusAndCompany/devtools/blob/main/frontend/src/shared/bridge/types.ts"' dist/guides/development/native-bridge/index.html
+        run: bun scripts/check-output.ts
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'

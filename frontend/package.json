@@ -14,8 +14,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "tauri:dev": "cd .. && frontend/node_modules/.bin/tauri dev --config src-tauri/tauri.conf.json",
-    "tauri:build": "cd .. && frontend/node_modules/.bin/tauri build --config src-tauri/tauri.conf.json"
+    "tauri:dev": "bun ../scripts/tauri.ts dev",
+    "tauri:build": "bun ../scripts/tauri.ts build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

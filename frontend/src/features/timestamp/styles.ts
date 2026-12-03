@@ -1,3 +1,4 @@
+export default `
 :where([data-page="timestamp"]) .timestamp-groups {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -41,3 +42,4 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+`;

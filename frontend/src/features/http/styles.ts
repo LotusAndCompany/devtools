@@ -1,3 +1,4 @@
+export default `
 :where([data-page="http"]) .http-request-row {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr) auto;
@@ -102,3 +103,4 @@
         justify-self: end;
     }
 }
+`;

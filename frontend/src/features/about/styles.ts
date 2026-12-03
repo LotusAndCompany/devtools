@@ -1,3 +1,4 @@
+export default `
 .about-page {
     max-width: var(--content-max-width);
     margin: 0 auto;
@@ -100,3 +101,4 @@
         padding: var(--space-20) var(--space-16) var(--space-32);
     }
 }
+`;

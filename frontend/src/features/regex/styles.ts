@@ -1,3 +1,4 @@
+export default `
 :where([data-page="regex"]) .regex-layout {
     display: grid;
     grid-template-columns: minmax(320px, 1fr) minmax(300px, 0.9fr);
@@ -73,3 +74,4 @@
         grid-template-columns: 1fr;
     }
 }
+`;

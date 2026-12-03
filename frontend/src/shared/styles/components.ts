@@ -1,3 +1,4 @@
+export default `
 @layer base {
     html,
     body,
@@ -361,3 +362,4 @@
 [data-slot="page-host"][hidden] {
     display: none !important;
 }
+`;

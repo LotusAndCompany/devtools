@@ -1,3 +1,4 @@
+export default `
 :where([data-page="markdown"]) .two-column > .preview-panel {
     min-width: 0;
 }
@@ -50,3 +51,4 @@
     color: var(--muted-foreground);
     font-size: var(--font-size-caption);
 }
+`;

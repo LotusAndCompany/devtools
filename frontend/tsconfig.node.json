@@ -14,5 +14,11 @@
     "composite": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts"]
+  "include": [
+    "vite.config.ts",
+    "src/app/styles.ts",
+    "src/shared/styles/*.ts",
+    "src/features/*/styles.ts",
+    "src/shared/bridge/operation-contract-parity.test.ts"
+  ]
 }

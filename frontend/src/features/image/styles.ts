@@ -1,3 +1,4 @@
+export default `
 :where([data-page="image"]) .image-editor-layout {
     display: grid;
     grid-template-columns: minmax(300px, 1.2fr) minmax(310px, 0.8fr);
@@ -57,3 +58,4 @@
         position: static;
     }
 }
+`;

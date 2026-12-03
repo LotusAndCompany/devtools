@@ -1,3 +1,4 @@
+export default `
 :where([data-page="qr"]) .qr-layout {
     display: grid;
     grid-template-columns: minmax(270px, 1fr) minmax(260px, 0.8fr);
@@ -43,3 +44,4 @@
         grid-template-columns: 1fr;
     }
 }
+`;

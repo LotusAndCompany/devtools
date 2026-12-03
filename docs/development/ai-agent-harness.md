@@ -7,7 +7,7 @@ tool-specific settings in their native configuration files.
 
 - `AGENTS.md` contains repository-wide instructions and the shared rule index.
 - `.agents/rules/*.md` contains path-scoped rules.
-- `scripts/sync-agent-rules.py` creates Claude Code rule adapters under
+- `bun scripts/sync-agent-rules.ts` creates Claude Code rule adapters under
   `.claude/rules/`.
 - `.codex/rules/project.rules` controls Codex shell commands.
 - `.coderabbit.yaml` configures pull request reviews.
@@ -16,10 +16,10 @@ tool-specific settings in their native configuration files.
 When changing `AGENTS.md` or a shared rule, run:
 
 ~~~sh
-scripts/sync-agent-rules.py
+bun scripts/sync-agent-rules.ts
 ~~~
 
-Run `scripts/check-agent-harness.sh` to check the generated adapters before
+Run `bun scripts/sync-agent-rules.ts --check` to check the generated adapters before
 submitting changes to the agent harness.
 
 ## Shared rule index
