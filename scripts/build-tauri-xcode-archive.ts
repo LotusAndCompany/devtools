@@ -50,7 +50,7 @@ writeFileSync(
             targets: ["app"],
             macOS: {
                 bundleVersion: version,
-                infoPlist: join(project, "DevToolsArchive/AppStoreInfo.plist"),
+                infoPlist: join(project, "PetalArchive/AppStoreInfo.plist"),
             },
         },
     }),
@@ -71,7 +71,7 @@ run([
     config,
 ]);
 
-const source = join(cargoTarget, "aarch64-apple-darwin/release/bundle/macos/DevTools.app");
+const source = join(cargoTarget, "aarch64-apple-darwin/release/bundle/macos/Petal.app");
 if (!statSync(source, { throwIfNoEntry: false })?.isDirectory()) {
     throw new Error(`Tauri did not produce the expected app bundle: ${source}`);
 }
@@ -93,7 +93,7 @@ function uuid(path: string): string | undefined {
     return run(["xcrun", "dwarfdump", "--uuid", path], true).match(/^UUID:\s+(\S+)/)?.[1];
 }
 
-const dsym = join(dsymFolder, "DevTools.app.dSYM");
+const dsym = join(dsymFolder, "Petal.app.dSYM");
 mkdirSync(dsymFolder, { recursive: true });
 rmSync(dsym, { recursive: true, force: true });
 run(["xcrun", "dsymutil", binary, "--out", dsym]);

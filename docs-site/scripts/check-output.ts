@@ -9,8 +9,8 @@ for (const path of ["index.html", bridge, "pagefind/pagefind.js"]) {
 
 const html = await Bun.file(join(dist, bridge)).text();
 for (const link of [
-    "/devtools/guides/development/architecture/",
-    "https://github.com/LotusAndCompany/devtools/blob/main/frontend/src/shared/bridge/types.ts",
+    "/petal/guides/development/architecture/",
+    "https://github.com/LotusAndCompany/petal/blob/main/frontend/src/shared/bridge/types.ts",
 ]) {
     if (!html.includes(`href="${link}"`)) throw new Error(`Missing link in ${bridge}: ${link}`);
 }

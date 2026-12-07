@@ -33,10 +33,10 @@ jobs:
         run: cargo +1.100.0 fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
       - name: Run core lint
-        run: cargo +1.100.0 clippy --manifest-path src-tauri/Cargo.toml --locked -p devtools-core --all-targets -- -D warnings
+        run: cargo +1.100.0 clippy --manifest-path src-tauri/Cargo.toml --locked -p petal-core --all-targets -- -D warnings
 
       - name: Run core tests
-        run: cargo +1.100.0 test --manifest-path src-tauri/Cargo.toml --locked -p devtools-core --quiet
+        run: cargo +1.100.0 test --manifest-path src-tauri/Cargo.toml --locked -p petal-core --quiet
 
   frontend:
     name: Frontend checks
@@ -99,10 +99,10 @@ jobs:
         run: bun run --bun build:tauri
 
       - name: Run Tauri host lint
-        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked -p devtools-tauri --all-targets -- -D warnings
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked -p petal-tauri --all-targets -- -D warnings
 
       - name: Run Tauri host tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml --locked -p devtools-tauri --quiet
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked -p petal-tauri --quiet
 
       - name: Build macOS app bundle
         working-directory: frontend

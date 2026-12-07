@@ -1,11 +1,11 @@
 # Timestamp Conversion
 
 Convert between Unix timestamps, local and UTC date/time, and ISO 8601 in
-DevTools.
+Petal.
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Timestamp Conversion** in the sidebar
 
 ## Interface

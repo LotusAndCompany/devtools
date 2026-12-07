@@ -8,7 +8,7 @@ The QR Code Generator creates scannable QR codes that can encode different types
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **QR Code** in the sidebar
 
 ## QR Code Types
@@ -38,7 +38,7 @@ Create QR codes that open websites when scanned.
 
 **Example:**
 ```
-https://github.com/LotusAndCompany/devtools
+https://github.com/LotusAndCompany/petal
 ```
 
 **Tip:** Always include the protocol (`https://` or `http://`) for best compatibility.
@@ -191,7 +191,7 @@ Use **Copy image** to copy the generated QR code to the clipboard.
 
 ## Technical Details
 
-DevTools uses the [QR Code Generator](https://www.nayuki.io/page/qr-code-generator-library) library by Project Nayuki, which supports:
+Petal uses the [QR Code Generator](https://www.nayuki.io/page/qr-code-generator-library) library by Project Nayuki, which supports:
 
 - QR Code versions 1-40
 - Error correction levels: L, M, Q, H

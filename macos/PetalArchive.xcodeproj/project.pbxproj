@@ -8,17 +8,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		000000000000000000000005 /* DevTools.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DevTools.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000005 /* Petal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Petal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00000000000000000000000F /* AppStoreInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = AppStoreInfo.plist; sourceTree = "<group>"; };
-		000000000000000000000010 /* DevTools.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DevTools.entitlements; sourceTree = "<group>"; };
+		000000000000000000000010 /* Petal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Petal.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		000000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000011 /* DevToolsArchive */,
+				000000000000000000000011 /* PetalArchive */,
 				000000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -26,35 +26,35 @@
 		000000000000000000000004 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000005 /* DevTools.app */,
+				000000000000000000000005 /* Petal.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		000000000000000000000011 /* DevToolsArchive */ = {
+		000000000000000000000011 /* PetalArchive */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000000E /* Info.plist */,
 				00000000000000000000000F /* AppStoreInfo.plist */,
-				000000000000000000000010 /* DevTools.entitlements */,
+				000000000000000000000010 /* Petal.entitlements */,
 			);
-			path = DevToolsArchive;
+			path = PetalArchive;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		000000000000000000000006 /* DevTools */ = {
+		000000000000000000000006 /* Petal */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 000000000000000000000009 /* Build configuration list for PBXNativeTarget "DevTools" */;
+			buildConfigurationList = 000000000000000000000009 /* Build configuration list for PBXNativeTarget "Petal" */;
 			buildPhases = (
 				000000000000000000000007 /* Build Tauri app and dSYM */,
 			);
 			buildRules = ();
 			dependencies = ();
-			name = DevTools;
-			productName = DevTools;
-			productReference = 000000000000000000000005 /* DevTools.app */;
+			name = Petal;
+			productName = Petal;
+			productReference = 000000000000000000000005 /* Petal.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -72,7 +72,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 000000000000000000000008 /* Build configuration list for PBXProject "DevToolsArchive" */;
+			buildConfigurationList = 000000000000000000000008 /* Build configuration list for PBXProject "PetalArchive" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -85,7 +85,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				000000000000000000000006 /* DevTools */,
+				000000000000000000000006 /* Petal */,
 			);
 		};
 /* End PBXProject section */
@@ -127,22 +127,22 @@
 		00000000000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DevToolsArchive/DevTools.entitlements;
+				CODE_SIGN_ENTITLEMENTS = PetalArchive/Petal.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = C9VXW45UBV;
-				EXECUTABLE_NAME = "devtools-tauri";
+				EXECUTABLE_NAME = "petal-tauri";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = DevToolsArchive/Info.plist;
+				INFOPLIST_FILE = PetalArchive/Info.plist;
 				INSTALL_PATH = "$(LOCAL_APPS_DIR)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lotusandcompanyinc.dev-tools;
-				PRODUCT_NAME = DevTools;
+				PRODUCT_NAME = Petal;
 				SDKROOT = macosx;
 				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;
@@ -152,22 +152,22 @@
 		00000000000000000000000D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DevToolsArchive/DevTools.entitlements;
+				CODE_SIGN_ENTITLEMENTS = PetalArchive/Petal.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution: LOTUS & CO. INC. (C9VXW45UBV)";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Distribution: LOTUS & CO. INC. (C9VXW45UBV)";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = C9VXW45UBV;
-				EXECUTABLE_NAME = "devtools-tauri";
+				EXECUTABLE_NAME = "petal-tauri";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = DevToolsArchive/Info.plist;
+				INFOPLIST_FILE = PetalArchive/Info.plist;
 				INSTALL_PATH = "$(LOCAL_APPS_DIR)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lotusandcompanyinc.dev-tools;
-				PRODUCT_NAME = DevTools;
+				PRODUCT_NAME = Petal;
 				SDKROOT = macosx;
 				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;
@@ -177,7 +177,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		000000000000000000000008 /* Build configuration list for PBXProject "DevToolsArchive" */ = {
+		000000000000000000000008 /* Build configuration list for PBXProject "PetalArchive" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00000000000000000000000A /* Debug */,
@@ -186,7 +186,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		000000000000000000000009 /* Build configuration list for PBXNativeTarget "DevTools" */ = {
+		000000000000000000000009 /* Build configuration list for PBXNativeTarget "Petal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00000000000000000000000C /* Debug */,

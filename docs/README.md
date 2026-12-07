@@ -1,6 +1,6 @@
-# DevTools Documentation
+# Petal Documentation
 
-Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
+Browse the [documentation website](https://LotusAndCompany.github.io/petal/).
 
 ## Getting started
 
@@ -50,6 +50,6 @@ Browse the [documentation website](https://LotusAndCompany.github.io/devtools/).
 
 ## License
 
-DevTools is licensed under the [Apache License 2.0](../LICENSE). Third-party
+Petal is licensed under the [Apache License 2.0](../LICENSE). Third-party
 dependency review and notices are part of the
 [release checks](../macos/README.md#before-uploading-an-archive).

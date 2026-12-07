@@ -14,8 +14,8 @@ The native host is Tauri 2 with Rust. macOS provides WebKit. The Tauri CLI is in
 ## Development
 
 ~~~bash
-git clone https://github.com/LotusAndCompany/devtools.git
-cd devtools/frontend
+git clone https://github.com/LotusAndCompany/petal.git
+cd petal/frontend
 bun install --frozen-lockfile
 bun run tauri:dev
 ~~~
@@ -27,7 +27,7 @@ cd frontend
 bun run tauri:build
 ~~~
 
-This creates a local `DevTools.app` bundle. To prepare a build for TestFlight
+This creates a local `Petal.app` bundle. To prepare a build for TestFlight
 or the Mac App Store, use the shared Xcode Archive scheme and upload it through
 App Store Connect as described in [macos/README.md](macos/README.md). The local
 bundle build does not upload or publish an app.

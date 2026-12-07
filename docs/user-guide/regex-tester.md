@@ -1,11 +1,11 @@
 # Regular Expression Tester
 
 Test regular expressions, inspect matches, and preview replacement results in
-DevTools.
+Petal.
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Regex Tester** in the sidebar
 
 ## Interface

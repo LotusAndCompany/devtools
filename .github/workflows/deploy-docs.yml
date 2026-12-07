@@ -6,7 +6,7 @@ on:
     paths: &docs-paths
       - 'docs/**'
       - 'docs-site/**'
-      - 'res/dev-tools_logo.png'
+      - 'res/petal_logo.png'
       - '.github/workflows/deploy-docs.yml'
   pull_request:
     paths: *docs-paths

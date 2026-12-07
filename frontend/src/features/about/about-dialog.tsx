@@ -17,7 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { type AboutInfo, type OperationRunner } from "@/shared/bridge/types";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
-import { devToolsLogoUrl } from "@/shared/lib/resources";
+import { petalLogoUrl } from "@/shared/lib/resources";
 import { type Locale } from "@/shared/types";
 import { licenseTextOrFallback } from "./license";
 
@@ -96,7 +96,7 @@ export function AboutDialog({
     const copy = () => {
         if (!info) return;
         const summary = [
-            `DevTools ${info.appVersion}`,
+            `Petal ${info.appVersion}`,
             `Revision: ${info.revision}`,
             `Build Environment: ${info.buildEnvironment}`,
             `Runtime: ${info.runtime}`,
@@ -138,13 +138,11 @@ export function AboutDialog({
                 showCloseButton={false}
             >
                 <DialogHeader>
-                    <DialogTitle>
-                        {locale === "ja" ? "DevToolsについて" : "About DevTools"}
-                    </DialogTitle>
+                    <DialogTitle>{locale === "ja" ? "Petalについて" : "About Petal"}</DialogTitle>
                     <DialogDescription className="sr-only">
                         {locale === "ja"
-                            ? "DevToolsのアプリケーション情報とライセンス"
-                            : "DevTools application information and license"}
+                            ? "Petalのアプリケーション情報とライセンス"
+                            : "Petal application information and license"}
                     </DialogDescription>
                 </DialogHeader>
                 <Tabs defaultValue="about">
@@ -158,8 +156,8 @@ export function AboutDialog({
                     </TabsList>
                     <TabsContent value="about" className="min-h-[250px] p-(--space-16)">
                         <div className="flex items-center justify-center gap-(--space-12) mx-0 mt-(--space-4) mb-(--space-20) text-(length:--font-size-emphasis) [&_img]:size-[42px] [&_img]:object-contain">
-                            <img src={devToolsLogoUrl} alt="" />
-                            <strong>DevTools</strong>
+                            <img src={petalLogoUrl} alt="" />
+                            <strong>Petal</strong>
                         </div>
                         {error && (
                             <FeedbackAlert

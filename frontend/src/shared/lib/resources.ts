@@ -1,5 +1,3 @@
-import devToolsLogo from "../../../../res/dev-tools_logo.png";
+import petalLogo from "../../../../res/petal_logo.png";
 
-export const devToolsLogoUrl = import.meta.env.DEV
-    ? "/__devtools/dev-tools_logo.png"
-    : devToolsLogo;
+export const petalLogoUrl = import.meta.env.DEV ? "/__petal/petal_logo.png" : petalLogo;

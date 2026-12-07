@@ -7,9 +7,9 @@ import { defineConfig } from "vitest/config";
 
 const frontendRoot = fileURLToPath(new URL(".", import.meta.url));
 const sourceRoot = path.resolve(frontendRoot, "src");
-const devToolsLogoPath = path.resolve(frontendRoot, "../res/dev-tools_logo.png");
+const petalLogoPath = path.resolve(frontendRoot, "../res/petal_logo.png");
 const developmentAssets = new Map<string, { path: string; contentType: string }>([
-    ["/__devtools/dev-tools_logo.png", { path: devToolsLogoPath, contentType: "image/png" }],
+    ["/__petal/petal_logo.png", { path: petalLogoPath, contentType: "image/png" }],
 ]);
 
 const developmentCsp = [
@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => {
             react(),
             tailwindcss(),
             {
-                name: "devtools-content-security-policy",
+                name: "petal-content-security-policy",
                 enforce: "post",
                 configureServer(server) {
                     server.middlewares.use((request, response, next) => {

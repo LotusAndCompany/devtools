@@ -1,5 +1,5 @@
 use base64::Engine;
-use devtools_core::{
+use petal_core::{
     compare_text, format_json, send_http_request, split_diff_lines, timestamp_result,
     wait_for_cancellation, Failure, MAX_OUTPUT_BYTES,
 };
@@ -2135,14 +2135,14 @@ fn execute_operation(
             }
             result
         }
-        "convertData" => devtools_core::convert_data(&request.payload),
-        "renderMarkdown" => devtools_core::render_markdown(
-            payload["markdown"].as_str().expect("validated Markdown"),
-        ),
-        "commandData" => devtools_core::command_data(&request.payload),
-        "generateQr" => devtools_core::generate_qr(&request.payload).map(|(result, _)| result),
+        "convertData" => petal_core::convert_data(&request.payload),
+        "renderMarkdown" => {
+            petal_core::render_markdown(payload["markdown"].as_str().expect("validated Markdown"))
+        }
+        "commandData" => petal_core::command_data(&request.payload),
+        "generateQr" => petal_core::generate_qr(&request.payload).map(|(result, _)| result),
         "saveQrImage" => {
-            let (_, bytes) = devtools_core::generate_qr(&request.payload)?;
+            let (_, bytes) = petal_core::generate_qr(&request.payload)?;
             emit(
                 app,
                 json!({"type":"progress", "requestId":request.request_id, "percent":5, "message":"Waiting for file selection"}),
@@ -2197,7 +2197,7 @@ fn execute_operation(
             }
             Ok(json!({"copied":true}))
         }
-        "evaluateRegex" => devtools_core::evaluate_regex(&request.payload, cancelled),
+        "evaluateRegex" => petal_core::evaluate_regex(&request.payload, cancelled),
         "regexSettings" => {
             let path = regex_settings_path(app)?;
             match payload["action"]
@@ -2352,13 +2352,13 @@ fn execute_operation(
         "databaseSelectFile" => database_select_file(app, state, cancelled),
         "getAboutInfo" => {
             let license_text = format!(
-                "## DevTools application license (`Apache-2.0`)\n\n```text\n{}\n```\n\n{}",
+                "## Petal application license (`Apache-2.0`)\n\n```text\n{}\n```\n\n{}",
                 include_str!("../../LICENSE"),
                 include_str!("../../THIRD-PARTY-NOTICES.md")
             );
             Ok(json!({
                 "appVersion": app.package_info().version.to_string(),
-                "revision": option_env!("DEVTOOLS_GIT_REVISION").unwrap_or("unknown"),
+                "revision": option_env!("PETAL_GIT_REVISION").unwrap_or("unknown"),
                 "buildEnvironment": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
                 "runtime": "Tauri 2",
                 "copyright": "2025 © Lotus&Company Inc. All rights reserved.",
@@ -2404,10 +2404,10 @@ fn image_operation(
             return Err(Failure::new("CANCELLED", "Operation was cancelled."));
         }
         progress(20, "Reading image");
-        let decoded = devtools_core::load_image(&path)?;
+        let decoded = petal_core::load_image(&path)?;
         let image = Arc::new(decoded);
         let result = json!({
-            "imageDataUrl":devtools_core::image_preview_data_url(&image)?,
+            "imageDataUrl":petal_core::image_preview_data_url(&image)?,
             "fileName":path.file_name().and_then(|name| name.to_str()).unwrap_or_default(),
             "width":image.width(), "height":image.height()
         });
@@ -2467,13 +2467,13 @@ fn image_operation(
             match request.operation.as_str() {
                 "imageEdit" => {
                     progress(20, "Editing image");
-                    let changed = Arc::new(devtools_core::edit_image(
+                    let changed = Arc::new(petal_core::edit_image(
                         &current.current,
                         &request.payload,
                         cancelled,
                     )?);
                     progress(90, "Preparing image preview");
-                    let preview = devtools_core::image_preview_data_url(&changed)?;
+                    let preview = petal_core::image_preview_data_url(&changed)?;
                     let result = json!({"imageDataUrl":preview, "width":changed.width(), "height":changed.height()});
                     state
                         .image
@@ -2491,7 +2491,7 @@ fn image_operation(
                         return Err(Failure::new("CANCELLED", "Operation was cancelled."));
                     }
                     let image = current.original.clone();
-                    let result = json!({"imageDataUrl":devtools_core::image_preview_data_url(&image)?, "width":image.width(), "height":image.height()});
+                    let result = json!({"imageDataUrl":petal_core::image_preview_data_url(&image)?, "width":image.width(), "height":image.height()});
                     state
                         .image
                         .lock()
@@ -2525,7 +2525,7 @@ fn image_operation(
                     }
                     let path = selected_path(selection)?;
                     progress(30, "Saving image");
-                    let bytes = devtools_core::save_image_bytes(&current.current, &path)?;
+                    let bytes = petal_core::save_image_bytes(&current.current, &path)?;
                     atomic_write(&path, &bytes)?;
                     Ok(
                         json!({"fileName":path.file_name().and_then(|name| name.to_str()).unwrap_or_default()}),
@@ -2546,7 +2546,7 @@ fn image_operation(
                     }
                     let folder = selected_path(selection)?;
                     progress(20, "Splitting image");
-                    devtools_core::split_image(
+                    petal_core::split_image(
                         &current.current,
                         &current.path,
                         &folder,
@@ -2748,7 +2748,7 @@ pub fn run() {
         .manage(BridgeState::default())
         .invoke_handler(tauri::generate_handler![start_operation, cancel_operation])
         .run(tauri::generate_context!())
-        .expect("error while running DevTools Tauri host");
+        .expect("error while running Petal Tauri host");
 }
 
 #[cfg(test)]
@@ -2785,7 +2785,7 @@ mod tests {
 
     #[test]
     fn sqlite_database_url_does_not_require_credentials() {
-        let path = std::env::temp_dir().join("devtools.sqlite");
+        let path = std::env::temp_dir().join("petal.sqlite");
         let url = database_url("sqlite", "", path.to_str().unwrap(), None).unwrap();
         assert_eq!(url.scheme(), "sqlite");
         assert!(database_url("mysql", "localhost", "database", None).is_err());
@@ -2867,17 +2867,17 @@ mod tests {
         let configurations = [
             (
                 "mysql",
-                "DEVTOOLS_TEST_MYSQL_HOST",
-                "DEVTOOLS_TEST_MYSQL_DATABASE",
-                "DEVTOOLS_TEST_MYSQL_USERNAME",
-                "DEVTOOLS_TEST_MYSQL_PASSWORD",
+                "PETAL_TEST_MYSQL_HOST",
+                "PETAL_TEST_MYSQL_DATABASE",
+                "PETAL_TEST_MYSQL_USERNAME",
+                "PETAL_TEST_MYSQL_PASSWORD",
             ),
             (
                 "postgres",
-                "DEVTOOLS_TEST_POSTGRES_HOST",
-                "DEVTOOLS_TEST_POSTGRES_DATABASE",
-                "DEVTOOLS_TEST_POSTGRES_USERNAME",
-                "DEVTOOLS_TEST_POSTGRES_PASSWORD",
+                "PETAL_TEST_POSTGRES_HOST",
+                "PETAL_TEST_POSTGRES_DATABASE",
+                "PETAL_TEST_POSTGRES_USERNAME",
+                "PETAL_TEST_POSTGRES_PASSWORD",
             ),
         ];
         let cancelled = AtomicBool::new(false);
@@ -2906,10 +2906,10 @@ mod tests {
             assert!(!version["rows"].as_array().unwrap().is_empty());
 
             for sql in [
-                "CREATE TEMPORARY TABLE devtools_review_session (value INTEGER NOT NULL)",
-                "INSERT INTO devtools_review_session VALUES (0)",
+                "CREATE TEMPORARY TABLE petal_review_session (value INTEGER NOT NULL)",
+                "INSERT INTO petal_review_session VALUES (0)",
                 "BEGIN",
-                "UPDATE devtools_review_session SET value = 1",
+                "UPDATE petal_review_session SET value = 1",
                 "ROLLBACK",
             ] {
                 database_query(&pool, driver, sql, &cancelled)
@@ -2919,7 +2919,7 @@ mod tests {
             let result = database_query(
                 &pool,
                 driver,
-                "SELECT value FROM devtools_review_session",
+                "SELECT value FROM petal_review_session",
                 &cancelled,
             )
             .await
@@ -2928,13 +2928,13 @@ mod tests {
             pool.close().await;
         }
         if !connected {
-            eprintln!("Skipping MySQL and PostgreSQL integration; no DEVTOOLS_TEST_* values set.");
+            eprintln!("Skipping MySQL and PostgreSQL integration; no PETAL_TEST_* values set.");
         }
     }
 
     #[test]
     fn clipboard_png_checks_dimensions_before_decoding_pixels() {
-        let (_, png) = devtools_core::generate_qr(&json!({
+        let (_, png) = petal_core::generate_qr(&json!({
             "type":"text",
             "parameters":{"text_content":"clipboard check"}
         }))

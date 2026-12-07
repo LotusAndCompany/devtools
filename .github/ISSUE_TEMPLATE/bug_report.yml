@@ -80,12 +80,12 @@ body:
       required: true
 
   - type: input
-    id: devtools-version
+    id: petal-version
     attributes:
-      label: "DevTools Version / DevTools バージョン"
+      label: "Petal Version / Petal バージョン"
       description: |
-        The version of DevTools you are using.
-        使用しているDevToolsのバージョン。
+        The version of Petal you are using.
+        使用しているPetalのバージョン。
       placeholder: "e.g., 0.9.0"
     validations:
       required: true

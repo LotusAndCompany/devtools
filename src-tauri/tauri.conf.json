@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DevTools",
+  "productName": "Petal",
   "version": "../frontend/package.json",
   "identifier": "com.lotusandcompanyinc.dev-tools",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "DevTools",
+        "title": "Petal",
         "hiddenTitle": true,
         "width": 1280,
         "height": 800,
@@ -38,6 +38,6 @@
     },
     "category": "DeveloperTool",
     "shortDescription": "Developer utility collection",
-    "icon": ["../res/dev-tools.icns", "../res/dev-tools_logo.png"]
+    "icon": ["../res/petal.icns", "../res/petal_logo.png"]
   }
 }

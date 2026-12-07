@@ -94,7 +94,7 @@ export function DataPage({ locale, run }: ToolPageProps) {
                             label={text(locale, "Input data", "入力データ")}
                             value={input}
                             onChange={setInput}
-                            placeholder={'{"name":"DevTools"}'}
+                            placeholder={'{"name":"Petal"}'}
                         />
                     </CardContent>
                 </Card>

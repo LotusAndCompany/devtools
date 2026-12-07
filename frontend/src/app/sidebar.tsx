@@ -15,7 +15,7 @@ import {
     SidebarSeparator,
     useSidebar,
 } from "@/shared/components/ui/sidebar";
-import { devToolsLogoUrl } from "@/shared/lib/resources";
+import { petalLogoUrl } from "@/shared/lib/resources";
 import { tools, iconFor, type PageId } from "./tool-registry";
 import type { Locale } from "@/shared/types";
 
@@ -97,10 +97,10 @@ export function Sidebar({
                     <img
                         data-slot="brand-logo"
                         className="size-(--brand-logo-size) flex-none object-contain"
-                        src={devToolsLogoUrl}
+                        src={petalLogoUrl}
                         alt=""
                     />
-                    <strong>DevTools</strong>
+                    <strong>Petal</strong>
                 </div>
                 <InputGroup
                     className="h-(--control-height) rounded-(--radius-popup) bg-card text-muted-foreground [&_[data-slot=input-group-control]]:text-(length:--font-size-label) group-data-[collapsible=icon]:hidden"

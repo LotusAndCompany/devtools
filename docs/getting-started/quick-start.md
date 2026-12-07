@@ -1,11 +1,11 @@
 # Quick Start
 
-DevTools runs as a macOS Tauri application. To run it from source, install
+Petal runs as a macOS Tauri application. To run it from source, install
 Xcode Command Line Tools, Rust 1.100.0, and Bun 1.3.14.
 
 ~~~bash
-git clone https://github.com/LotusAndCompany/devtools.git
-cd devtools/frontend
+git clone https://github.com/LotusAndCompany/petal.git
+cd petal/frontend
 bun install --frozen-lockfile
 bun run tauri:dev
 ~~~

@@ -1,7 +1,7 @@
 [package]
-name = "devtools-tauri"
+name = "petal-tauri"
 version = "0.1.0"
-description = "Tauri host for the shared DevTools React UI"
+description = "Tauri host for the shared Petal React UI"
 edition = "2021"
 license = "Apache-2.0"
 
@@ -10,14 +10,14 @@ members = ["core"]
 resolver = "2"
 
 [lib]
-name = "devtools_tauri_lib"
+name = "petal_tauri_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-devtools-core = { path = "core" }
+petal-core = { path = "core" }
 base64 = "0.22"
 futures-util = "0.3"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }

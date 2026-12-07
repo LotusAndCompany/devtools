@@ -1,6 +1,6 @@
 # API Testing
 
-Send HTTP requests and view responses directly from DevTools.
+Send HTTP requests and view responses directly from Petal.
 
 ## Overview
 
@@ -8,7 +8,7 @@ The API Testing tool allows developers to quickly test REST APIs, debug endpoint
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **HTTP Request** in the sidebar
 
 ## Interface Overview

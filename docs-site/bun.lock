@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "devtools-docs",
+      "name": "petal-docs",
       "dependencies": {
         "@astrojs/markdown-remark": "^7.3.0",
         "@astrojs/starlight": "^0.43.1",

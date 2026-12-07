@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const stagedGuides = fileURLToPath(new URL("../src/content/docs/guides/", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
-const repository = "https://github.com/LotusAndCompany/devtools/blob/main/";
+const repository = "https://github.com/LotusAndCompany/petal/blob/main/";
 
 type LinkNode = {
     type: string;

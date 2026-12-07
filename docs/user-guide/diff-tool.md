@@ -4,7 +4,7 @@ Compare two texts and review the differences inline or side by side.
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Text Diff** in the sidebar
 
 ## Interface

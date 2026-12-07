@@ -1,6 +1,6 @@
 # Xcode Archive for Mac App Store and TestFlight
 
-Open `DevToolsArchive.xcodeproj` and choose the shared `DevTools Archive` scheme. Set
+Open `PetalArchive.xcodeproj` and choose the shared `Petal Archive` scheme. Set
 the run destination to `Any Mac`, then choose **Product > Archive**. Xcode
 signs the archive with the configured Apple Distribution certificate and
 opens it in Organizer. Upload the archive to App Store Connect, then distribute

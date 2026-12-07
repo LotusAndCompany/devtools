@@ -1,6 +1,6 @@
 # Phrase Generation
 
-Create and reuse named text templates in DevTools.
+Create and reuse named text templates in Petal.
 
 ## Overview
 
@@ -10,7 +10,7 @@ test data, and frequently used messages.
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Phrase Generation** in the sidebar
 
 ## Interface
@@ -39,7 +39,7 @@ The saved template appears in the **Templates** list.
 2. Change its title or text
 3. Click **Save template**
 
-If you select another template while changes are unsaved, DevTools asks
+If you select another template while changes are unsaved, Petal asks
 whether to save or discard them.
 
 ### Copy or Delete a Template
