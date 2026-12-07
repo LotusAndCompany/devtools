@@ -1,10 +1,9 @@
 language: "ja"
 
-tone_instructions: >
-  Petal is a macOS 15+ Apple Silicon desktop app built with Tauri 2, Rust,
-  React, and TypeScript. Review native command validation and error handling,
-  data preservation during updates and retries, bridge contract parity, localization,
-  accessibility, and release workflow permissions and secrets.
+tone_instructions: >-
+  Petal targets macOS 15+ on Apple Silicon with Tauri 2, Rust, React, and TypeScript.
+  Check command validation, error handling, data safety on updates and retries,
+  bridge parity, localization, accessibility, and release permissions and secrets.
 
 early_access: false
 
