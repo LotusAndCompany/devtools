@@ -2,8 +2,20 @@ name: Tauri Quality
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'src-tauri/**'
+      - 'tests/fixtures/**'
+      - 'res/**'
+      - '.cargo/**'
+      - '.editorconfig'
+      - 'rust-toolchain.toml'
+      - 'tsconfig.json'
+      - 'scripts/tauri.ts'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES.md'
+      - '.release-please-manifest.json'
+      - '.github/workflows/code-quality.yml'
   workflow_dispatch:
 
 permissions:
@@ -71,7 +83,12 @@ jobs:
 
   macos:
     name: Tauri host checks and macOS app bundle
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.base_ref == 'main' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'release-please--branches--main--components--'))
     runs-on: macos-15
     steps:
       - name: Checkout repository
