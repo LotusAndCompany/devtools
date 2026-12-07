@@ -1,6 +1,6 @@
 # Architecture
 
-DevTools is a macOS desktop application built from a Tauri 2 host, a Rust
+Petal is a macOS desktop application built from a Tauri 2 host, a Rust
 backend, and a React/TypeScript frontend. macOS provides WebKit through Tauri.
 
 ## Components
@@ -30,7 +30,7 @@ and theme values in `frontend/src/index.css`. See the
 styling conventions.
 
 Rust command registration and application setup are in
-`src-tauri/src/lib.rs`. The host calls the `devtools-core` crate for text and
+`src-tauri/src/lib.rs`. The host calls the `petal-core` crate for text and
 data conversion, timestamps, regular expressions, Markdown, QR codes, image
 processing, command generation, and HTTP requests.
 The shared contract parity check compares the TypeScript operation contract

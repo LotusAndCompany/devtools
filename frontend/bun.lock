@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "devtools-frontend",
+      "name": "petal-frontend",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@tauri-apps/api": "^2.12.3",

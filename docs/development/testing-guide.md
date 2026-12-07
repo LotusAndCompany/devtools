@@ -12,7 +12,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --locked --workspace
 ~~~
 
 To test just the Rust processing without building Tauri, run
-`cargo test --manifest-path src-tauri/Cargo.toml --locked -p devtools-core`.
+`cargo test --manifest-path src-tauri/Cargo.toml --locked -p petal-core`.
 
 ## Frontend
 

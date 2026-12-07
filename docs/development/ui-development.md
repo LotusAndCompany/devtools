@@ -1,6 +1,6 @@
 # UI Development
 
-This guide describes the current React UI patterns for DevTools. Treat the
+This guide describes the current React UI patterns for Petal. Treat the
 project's shadcn configuration, source components, and shared styles as the
 implementation source of truth if this guide and the code differ.
 

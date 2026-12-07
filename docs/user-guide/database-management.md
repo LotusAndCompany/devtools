@@ -1,6 +1,6 @@
 # Database Management
 
-Connect to SQL databases and execute queries directly from DevTools.
+Connect to SQL databases and execute queries directly from Petal.
 
 ## Overview
 
@@ -8,7 +8,7 @@ The Database Management tool provides a graphical interface for connecting to SQ
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Database** in the sidebar
 
 ## Interface Overview
@@ -169,7 +169,7 @@ INSERT INTO users (name, email) VALUES ('John Doe', 'john@example.com');
 
 ### Database Type Not Supported
 
-DevTools supports SQLite, MySQL, and PostgreSQL. Check that the selected
+Petal supports SQLite, MySQL, and PostgreSQL. Check that the selected
 connection type matches your database.
 
 ## Related Documentation

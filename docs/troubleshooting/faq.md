@@ -2,7 +2,7 @@
 
 ## Which platforms are supported?
 
-DevTools supports macOS 15 or later on Apple Silicon (arm64).
+Petal supports macOS 15 or later on Apple Silicon (arm64).
 
 ## What does the app use to render its interface?
 
@@ -16,6 +16,6 @@ There is no in-app updater. Keep the app data folder when updating.
 
 ## Where are settings and templates stored?
 
-DevTools stores them in its Application Support folder. See
+Petal stores them in its Application Support folder. See
 [App data locations](../getting-started/installation.md#app-data-locations) for
 the path for your build.

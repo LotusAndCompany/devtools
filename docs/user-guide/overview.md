@@ -1,10 +1,10 @@
 # Application Overview
 
-DevTools is a unified desktop application that combines various development tools into a single, convenient interface.
+Petal is a unified desktop application that combines various development tools into a single, convenient interface.
 
 ## Purpose
 
-DevTools eliminates the need for multiple web services by providing all essential developer utilities in one place. Instead of opening multiple browser tabs for different tools, you can access everything from a single application.
+Petal eliminates the need for multiple web services by providing all essential developer utilities in one place. Instead of opening multiple browser tabs for different tools, you can access everything from a single application.
 
 ## Main Features
 
@@ -78,7 +78,7 @@ Choose **Follow system**, **Light**, or **Dark** from **Theme** in Settings.
 
 ## Language Support
 
-DevTools is available in:
+Petal is available in:
 
 - **English** (default)
 - **Japanese** (日本語)
@@ -112,7 +112,7 @@ click **Save**. The interface changes immediately.
 
 - [Common Issues](../troubleshooting/common-issues.md)
 - [FAQ](../troubleshooting/faq.md)
-- [GitHub Issues](https://github.com/LotusAndCompany/devtools/issues)
+- [GitHub Issues](https://github.com/LotusAndCompany/petal/issues)
 
 ## Related Documentation
 

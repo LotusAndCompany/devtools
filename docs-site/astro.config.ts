@@ -4,7 +4,7 @@ import { defineConfig } from "astro/config";
 import { watchGuides } from "./scripts/prepare-content.ts";
 import remarkGuideLinks from "./scripts/remark-guide-links.ts";
 
-const base = "/devtools";
+const base = "/petal";
 
 export default defineConfig({
     site: "https://lotusandcompany.github.io",
@@ -13,20 +13,20 @@ export default defineConfig({
     markdown: { processor: unified({ remarkPlugins: [[remarkGuideLinks, { base }]] }) },
     integrations: [
         {
-            name: "devtools-guide-watcher",
+            name: "petal-guide-watcher",
             hooks: {
                 "astro:server:setup": ({ server, logger }) => watchGuides(server.watcher, logger),
             },
         },
         starlight({
-            title: "DevTools",
+            title: "Petal",
             favicon: "/favicon.png",
-            description: "User guides and developer documentation for DevTools on macOS.",
+            description: "User guides and developer documentation for Petal on macOS.",
             social: [
                 {
                     icon: "github",
                     label: "GitHub",
-                    href: "https://github.com/LotusAndCompany/devtools",
+                    href: "https://github.com/LotusAndCompany/petal",
                 },
             ],
             sidebar: [

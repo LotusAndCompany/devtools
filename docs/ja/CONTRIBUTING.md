@@ -1,4 +1,4 @@
-# DevToolsへの貢献
+# Petalへの貢献
 
 [English version](../../CONTRIBUTING.md)
 

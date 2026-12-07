@@ -5,7 +5,7 @@ paths:
 
 # Project Rules
 
-DevTools targets macOS 15+ on Apple Silicon. The app uses a Tauri 2 Rust
+Petal targets macOS 15+ on Apple Silicon. The app uses a Tauri 2 Rust
 backend and a React/TypeScript frontend with shadcn/ui and Base UI. The OS
 provides WebKit.
 

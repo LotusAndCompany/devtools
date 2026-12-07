@@ -1,4 +1,4 @@
-# DevTools
+# Petal
 
 [日本語版 README](docs/ja/README.md)
 
@@ -27,8 +27,8 @@ macOS supplies WebKit.
 ## Quick Start
 
 ~~~bash
-git clone https://github.com/LotusAndCompany/devtools.git
-cd devtools/frontend
+git clone https://github.com/LotusAndCompany/petal.git
+cd petal/frontend
 bun install --frozen-lockfile
 bun run tauri:dev
 ~~~
@@ -53,11 +53,11 @@ see [BUILD.md](BUILD.md).
 - [User Guide](docs/user-guide/overview.md)
 - [Development Architecture](docs/development/architecture.md)
 - [Contributing](CONTRIBUTING.md)
-- [Documentation website](https://LotusAndCompany.github.io/devtools/)
+- [Documentation website](https://LotusAndCompany.github.io/petal/)
 
 ## License
 
-DevTools is licensed under Apache License 2.0; see [LICENSE](LICENSE). Rust and
+Petal is licensed under Apache License 2.0; see [LICENSE](LICENSE). Rust and
 frontend dependencies are recorded in src-tauri/Cargo.lock and frontend/bun.lock.
 The release maintainer reviews those dependency licenses before publishing;
 see the [licensing review](docs/licensing-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md).

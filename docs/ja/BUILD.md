@@ -15,8 +15,8 @@
 ## 開発
 
 ~~~bash
-git clone https://github.com/LotusAndCompany/devtools.git
-cd devtools/frontend
+git clone https://github.com/LotusAndCompany/petal.git
+cd petal/frontend
 bun install --frozen-lockfile
 bun run tauri:dev
 ~~~
@@ -28,7 +28,7 @@ cd frontend
 bun run tauri:build
 ~~~
 
-ローカルに `DevTools.app` バンドルが作られます。TestFlightまたはMac App Store向けの
+ローカルに `Petal.app` バンドルが作られます。TestFlightまたはMac App Store向けの
 ビルドは、共有Xcode Archiveスキームでアーカイブし、App Store Connectへアップロードします。
 手順は[macos/README.md](../../macos/README.md)を参照してください。このローカルビルドは
 アプリをアップロード・公開しません。

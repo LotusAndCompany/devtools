@@ -1,8 +1,8 @@
-# DevTools
+# Petal
 
 [English README](../../README.md)
 
-DevTools は開発者向けのデスクトップツール集です。Tauri 2 と Rust が
+Petal は開発者向けのデスクトップツール集です。Tauri 2 と Rust が
 ネイティブ処理を担い、画面には React、TypeScript、shadcn/ui、Base UI を使います。
 WebKit は macOS が提供します。
 
@@ -27,8 +27,8 @@ WebKit は macOS が提供します。
 ## クイックスタート
 
 ~~~bash
-git clone https://github.com/LotusAndCompany/devtools.git
-cd devtools/frontend
+git clone https://github.com/LotusAndCompany/petal.git
+cd petal/frontend
 bun install --frozen-lockfile
 bun run tauri:dev
 ~~~
@@ -45,7 +45,7 @@ Xcode ArchiveとApp Store Connectへのアップロード手順は[macos/README.
 
 ## ドキュメント
 
-- [ドキュメントサイト（英語）](https://LotusAndCompany.github.io/devtools/)
+- [ドキュメントサイト（英語）](https://LotusAndCompany.github.io/petal/)
 - [ドキュメント一覧](../README.md)
 - [ユーザーガイド](../user-guide/overview.md)
 - [開発アーキテクチャ](../development/architecture.md)
@@ -53,7 +53,7 @@ Xcode ArchiveとApp Store Connectへのアップロード手順は[macos/README.
 
 ## ライセンス
 
-DevToolsのソースコードにはApache License 2.0が適用されます。
+PetalのソースコードにはApache License 2.0が適用されます。
 Rustとフロントエンドの依存関係は、それぞれのロックファイルで管理します。
 リリース担当者は公開前に依存パッケージのライセンスを確認します。
 [ライセンス確認記録](../licensing-review.md)と[第三者ライセンス表記](../../THIRD-PARTY-NOTICES.md)を参照してください。

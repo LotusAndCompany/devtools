@@ -20,8 +20,8 @@
     "expected": {"content":"SMSTO:09012345678:Hello"}
   },
   {
-    "input": {"type":"wifi","parameters":{"wifi_ssid":"DevTools","wifi_password":"secret","wifi_security":"WPA","wifi_hidden":"false"}},
-    "expected": {"content":"WIFI:T:WPA;S:DevTools;P:secret;;"}
+    "input": {"type":"wifi","parameters":{"wifi_ssid":"Petal","wifi_password":"secret","wifi_security":"WPA","wifi_hidden":"false"}},
+    "expected": {"content":"WIFI:T:WPA;S:Petal;P:secret;;"}
   },
   {
     "input": {"type":"contact","parameters":{"contact_name":"Alice","contact_phone":"09012345678","contact_email":"alice@example.com"}},

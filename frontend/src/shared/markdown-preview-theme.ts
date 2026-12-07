@@ -18,9 +18,9 @@ export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
     }
     preview.body.classList.add(markdownContent);
 
-    if (!preview.getElementById("devtools-preview-theme")) {
+    if (!preview.getElementById("petal-preview-theme")) {
         const style = preview.createElement("style");
-        style.id = "devtools-preview-theme";
+        style.id = "petal-preview-theme";
         style.textContent = previewStyles;
         preview.head.appendChild(style);
     }

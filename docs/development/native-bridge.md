@@ -18,7 +18,7 @@ when subsequent events arrive.
   "requestId": "format-json-1",
   "operation": "formatJson",
   "payload": {
-    "text": "{\"name\":\"DevTools\"}",
+    "text": "{\"name\":\"Petal\"}",
     "indentation": "2"
   }
 }
@@ -32,7 +32,7 @@ operation. It emits the formatted text in a separate `completed` event:
   "type": "completed",
   "requestId": "format-json-1",
   "result": {
-    "text": "{\n  \"name\": \"DevTools\"\n}"
+    "text": "{\n  \"name\": \"Petal\"\n}"
   }
 }
 ```

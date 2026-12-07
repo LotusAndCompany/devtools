@@ -20,7 +20,7 @@ async function stageGuide(path: string) {
     if (!heading) throw new Error(`docs/${path} must begin with a level-one heading`);
 
     const title = JSON.stringify(heading[1].trim());
-    const editUrl = `https://github.com/LotusAndCompany/devtools/edit/main/docs/${path}`;
+    const editUrl = `https://github.com/LotusAndCompany/petal/edit/main/docs/${path}`;
     const order = firstGuides.indexOf(basename(path));
     const sidebar = order >= 0 ? `\nsidebar:\n  order: ${order}` : "";
     await writeFile(
@@ -53,7 +53,7 @@ export function watchGuides(
 if (import.meta.main) {
     await mkdir(publicAssets, { recursive: true });
     await copyFile(
-        new URL("../../res/dev-tools_logo.png", import.meta.url),
+        new URL("../../res/petal_logo.png", import.meta.url),
         new URL("favicon.png", publicAssets),
     );
     await rm(output, { recursive: true, force: true });

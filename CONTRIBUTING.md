@@ -1,11 +1,11 @@
-# Contributing to DevTools
+# Contributing to Petal
 
 [日本語版](docs/ja/CONTRIBUTING.md)
 
 ## Before you start
 
 Read the [Code of Conduct](CODE_OF_CONDUCT.md), [build guide](BUILD.md), and
-[current architecture](docs/development/architecture.md). DevTools supports
+[current architecture](docs/development/architecture.md). Petal supports
 macOS 15 or later on Apple Silicon. It uses Tauri 2, Rust, React, TypeScript,
 and Bun.
 

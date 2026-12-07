@@ -4,7 +4,7 @@
 
 ## Supported Versions
 
-Security updates are provided for supported DevTools releases. Check the
+Security updates are provided for supported Petal releases. Check the
 [Mac App Store listing](https://apps.apple.com/jp/app/devtools/id6736692957?mt=12)
 for the current public version. GitHub Releases may contain source and release
 notes; they are not an app download source.
@@ -59,10 +59,10 @@ Please include the following information in your report:
 
 ## Security Best Practices
 
-When using DevTools:
+When using Petal:
 
 1. **Keep Updated**: Install available updates through the Mac App Store
-2. **Use the Official Source**: Install DevTools from its Mac App Store listing
+2. **Use the Official Source**: Install Petal from its Mac App Store listing
 3. **Verify Publisher**: Confirm the publisher is LOTUS&COMPANY.INC.
 4. **Report Issues**: If you notice suspicious behavior, please report it
 
@@ -70,8 +70,8 @@ When using DevTools:
 
 This security policy applies to:
 
-- The DevTools application
-- The DevTools app distributed through the Mac App Store
+- The Petal application
+- The Petal app distributed through the Mac App Store
 - Source and release notes published on GitHub
 - Documentation and related files in this repository
 
@@ -90,4 +90,4 @@ For security concerns: **devtools-support@lotusandcompanyinc.com**
 
 For general questions: Please open a GitHub issue
 
-Thank you for helping keep DevTools secure!
+Thank you for helping keep Petal secure!

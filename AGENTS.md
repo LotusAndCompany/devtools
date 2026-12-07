@@ -1,6 +1,6 @@
-# DevTools - AI Agent Bootstrap
+# Petal - AI Agent Bootstrap
 
-DevTools is a macOS 15+ Apple Silicon desktop app with a Tauri 2 Rust host and a React/TypeScript UI built with shadcn/ui and Base UI. macOS WebKit is supplied by the operating system.
+Petal is a macOS 15+ Apple Silicon desktop app with a Tauri 2 Rust host and a React/TypeScript UI built with shadcn/ui and Base UI. macOS WebKit is supplied by the operating system.
 
 This file is intentionally short. Detailed path-scoped guidance lives in
 .agents/rules/ and is synchronized into tool-specific adapters.

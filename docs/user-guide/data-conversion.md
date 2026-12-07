@@ -8,7 +8,7 @@ The Data Conversion tool helps developers quickly convert configuration files an
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Data Conversion** in the sidebar
 
 ## Supported Formats
@@ -52,7 +52,7 @@ The input format is detected from the content when you click **Convert**.
 
 ```json
 {
-  "name": "DevTools",
+  "name": "Petal",
   "features": ["qr-code", "image", "data-conversion"],
   "settings": {
     "theme": "dark",
@@ -64,7 +64,7 @@ The input format is detected from the content when you click **Convert**.
 ### YAML
 
 ```yaml
-name: DevTools
+name: Petal
 features:
   - qr-code
   - image
@@ -77,7 +77,7 @@ settings:
 ### TOML
 
 ```toml
-name = "DevTools"
+name = "Petal"
 features = ["qr-code", "image", "data-conversion"]
 
 [settings]
@@ -116,7 +116,7 @@ language = "en"
 
 ## Syntax Validation
 
-DevTools validates syntax before conversion:
+Petal validates syntax before conversion:
 
 - **Valid**: Conversion proceeds
 - **Invalid**: Error message displayed with details

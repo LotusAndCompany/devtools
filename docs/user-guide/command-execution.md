@@ -1,6 +1,6 @@
 # Command Generation
 
-Build common Git and Docker commands from the DevTools GUI.
+Build common Git and Docker commands from the Petal GUI.
 
 ## Overview
 
@@ -10,7 +10,7 @@ text; it does not execute commands.
 
 ## Accessing the Tool
 
-1. Launch DevTools
+1. Launch Petal
 2. Click **Command Generation** in the sidebar
 
 ## Interface

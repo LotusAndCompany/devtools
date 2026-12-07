@@ -1,4 +1,4 @@
-# DevTools - Claude Code Guidelines
+# Petal - Claude Code Guidelines
 
 @AGENTS.md
 
