@@ -2,8 +2,34 @@ name: Tauri Quality
 
 on:
   pull_request:
+    paths:
+      - 'frontend/**'
+      - 'src-tauri/**'
+      - 'tests/fixtures/**'
+      - 'res/**'
+      - '.cargo/**'
+      - '.editorconfig'
+      - 'rust-toolchain.toml'
+      - 'tsconfig.json'
+      - 'scripts/tauri.ts'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES.md'
+      - '.github/workflows/code-quality.yml'
   push:
     branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'src-tauri/**'
+      - 'tests/fixtures/**'
+      - 'res/**'
+      - '.cargo/**'
+      - '.editorconfig'
+      - 'rust-toolchain.toml'
+      - 'tsconfig.json'
+      - 'scripts/tauri.ts'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES.md'
+      - '.github/workflows/code-quality.yml'
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,22 @@ name: CodeQL
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**/*.rs'
+      - '**/*.js'
+      - '**/*.jsx'
+      - '**/*.mjs'
+      - '**/*.cjs'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.mts'
+      - '**/*.cts'
   pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
   schedule:
     - cron: '0 0 * * 1'
 
