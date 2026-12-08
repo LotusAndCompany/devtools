@@ -131,7 +131,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = C9VXW45UBV;
 				EXECUTABLE_NAME = "petal-tauri";
 				ENABLE_APP_SANDBOX = YES;
@@ -140,7 +140,7 @@
 				INFOPLIST_FILE = PetalArchive/Info.plist;
 				INSTALL_PATH = "$(LOCAL_APPS_DIR)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.9.0;
+				MARKETING_VERSION = 0.9.1; /* x-release-please-version */
 				PRODUCT_BUNDLE_IDENTIFIER = com.lotusandcompanyinc.dev-tools;
 				PRODUCT_NAME = Petal;
 				SDKROOT = macosx;
@@ -156,7 +156,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution: LOTUS & CO. INC. (C9VXW45UBV)";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Distribution: LOTUS & CO. INC. (C9VXW45UBV)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = C9VXW45UBV;
 				EXECUTABLE_NAME = "petal-tauri";
 				ENABLE_APP_SANDBOX = YES;
@@ -165,7 +165,7 @@
 				INFOPLIST_FILE = PetalArchive/Info.plist;
 				INSTALL_PATH = "$(LOCAL_APPS_DIR)";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.9.0;
+				MARKETING_VERSION = 0.9.1; /* x-release-please-version */
 				PRODUCT_BUNDLE_IDENTIFIER = com.lotusandcompanyinc.dev-tools;
 				PRODUCT_NAME = Petal;
 				SDKROOT = macosx;

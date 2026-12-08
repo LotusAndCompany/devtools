@@ -53,6 +53,6 @@ bun run test
 bun run --bun build
 ~~~
 
-Pull request CI checks the Rust core and the frontend on Ubuntu. On updates
-to `main` and on manual dispatch, GitHub Actions checks the Tauri host and
-builds the app bundle on macOS.
+Pull request CI checks the Rust core and the frontend on Ubuntu. For Release
+Please PRs targeting `main` and on manual dispatch, GitHub Actions verifies
+the release versions, checks the Tauri host, and builds the app bundle on macOS.

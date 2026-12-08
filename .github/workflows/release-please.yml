@@ -31,6 +31,12 @@ jobs:
       - name: Validate release-please configuration
         run: bun scripts/release-ci.ts validate
 
+      - name: Save the existing release PR build number
+        id: release-build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bun scripts/release-ci.ts snapshot-build-number
+
       - name: Run Release Please
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
@@ -38,6 +44,13 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - name: Update macOS build number in the release PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIOUS_RELEASE_PR: ${{ steps.release-build.outputs.pr_number }}
+          PREVIOUS_BUILD_NUMBER: ${{ steps.release-build.outputs.build_number }}
+        run: bun scripts/release-ci.ts bump-build-number
 
       - name: Output Release Status
         env:

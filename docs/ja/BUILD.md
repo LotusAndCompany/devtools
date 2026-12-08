@@ -54,5 +54,5 @@ bun run test
 bun run --bun build
 ~~~
 
-PRでは、Ubuntu上でRustコアとフロントエンドを検証します。`main` の更新時と手動実行時は、
-macOS上でTauriホストを検証し、アプリバンドルをビルドします。
+PRでは、Ubuntu上でRustコアとフロントエンドを検証します。`main` 向けの Release Please PR と
+手動実行時は、macOS上でリリースバージョンの一致とTauriホストを検証し、アプリバンドルをビルドします。
