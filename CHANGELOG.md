@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1](https://github.com/LotusAndCompany/petal/compare/v0.9.0...v0.9.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* embed git revision in petal builds ([#180](https://github.com/LotusAndCompany/petal/issues/180)) ([0fcf6fa](https://github.com/LotusAndCompany/petal/commit/0fcf6fa25ef5674e37712681d8fe295aa350dbcf))
+* localize the macos menu and improve about ([#181](https://github.com/LotusAndCompany/petal/issues/181)) ([596e6ca](https://github.com/LotusAndCompany/petal/commit/596e6caa38ebfc2eb6e9cb3b36de8fadb774f74c))
+
 ## [0.9.0](https://github.com/LotusAndCompany/petal/compare/v0.8.0...v0.9.0) (2026-12-07)
 
 
