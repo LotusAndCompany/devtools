@@ -2,6 +2,26 @@ import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
+const projectPath = "macos/PetalArchive.xcodeproj/project.pbxproj";
+const buildSetting = /^([ \t]*CURRENT_PROJECT_VERSION[ \t]*=[ \t]*)([1-9]\d*)([ \t]*;)/gm;
+
+function buildNumber(project: string): bigint {
+    const versions = [...project.matchAll(buildSetting)].map(([, , version]) => version);
+    if (versions.length !== 2 || versions[0] !== versions[1]) {
+        throw new Error("Expected matching positive CURRENT_PROJECT_VERSION values in both Petal Archive build configurations");
+    }
+    return BigInt(versions[0]);
+}
+
+function run(args: string[], stdin?: string): string {
+    const result = Bun.spawnSync(args, {
+        cwd: root,
+        stdin: stdin === undefined ? undefined : Buffer.from(stdin),
+        stderr: "inherit",
+    });
+    if (!result.success) throw new Error(`${args[0]} ${args[1]} failed (exit code ${result.exitCode})`);
+    return result.stdout.toString();
+}
 
 switch (process.argv[2]) {
     case "validate": {
@@ -18,7 +38,7 @@ switch (process.argv[2]) {
     case "validate-versions": {
         const manifest = await Bun.file(join(root, ".release-please-manifest.json")).json();
         const { version } = await Bun.file(join(root, "frontend/package.json")).json();
-        const project = await Bun.file(join(root, "macos/PetalArchive.xcodeproj/project.pbxproj")).text();
+        const project = await Bun.file(join(root, projectPath)).text();
         const marketingVersions = [...project.matchAll(/^\s*MARKETING_VERSION\s*=\s*([^;]+);([^\r\n]*)/gm)];
 
         if (!version || version !== manifest["."]) {
@@ -35,7 +55,60 @@ switch (process.argv[2]) {
                 throw new Error("Xcode MARKETING_VERSION is missing its x-release-please-version annotation");
             }
         }
-        console.log(`Release versions match (${version})`);
+        const build = buildNumber(project);
+        if (process.env.GITHUB_EVENT_NAME === "pull_request") {
+            // The first parent of the PR merge commit is the base branch commit.
+            const baseBuild = buildNumber(run(["git", "show", `HEAD^1:${projectPath}`]));
+            if (build <= baseBuild) {
+                throw new Error(`Xcode build number ${build} must be greater than the base branch build number ${baseBuild}`);
+            }
+        }
+        console.log(`Release versions match (${version}, build ${build})`);
+        break;
+    }
+    case "bump-build-number": {
+        const { GITHUB_REPOSITORY: repository, GITHUB_REF_NAME: base } = process.env;
+        if (!repository || !base) throw new Error("GitHub Actions must set GITHUB_REPOSITORY and GITHUB_REF_NAME");
+
+        // Find pending PRs so a rerun can recover after a failed build number update.
+        const pullRequests = JSON.parse(run([
+            "gh", "pr", "list", "--repo", repository, "--base", base, "--state", "open",
+            "--label", "autorelease: pending", "--json", "headRefName,headRefOid,isCrossRepository",
+        ])) as { headRefName: string; headRefOid: string; isCrossRepository: boolean }[];
+        const releasePullRequests = pullRequests.filter(pr =>
+            !pr.isCrossRepository && pr.headRefName.startsWith(`release-please--branches--${base}--components--`)
+        );
+        if (!releasePullRequests.length) break;
+        if (releasePullRequests.length !== 1) throw new Error("Expected a single open Petal release PR");
+        const { headRefName, headRefOid } = releasePullRequests[0];
+
+        const projectAt = (ref: string) => run([
+            "gh", "api", `repos/${repository}/contents/${projectPath}`,
+            "--method", "GET", "--raw-field", `ref=${ref}`,
+            "--header", "Accept: application/vnd.github.raw+json",
+        ]);
+        const baseBuild = buildNumber(projectAt(base));
+        const project = projectAt(headRefOid);
+        if (buildNumber(project) > baseBuild) break;
+
+        const next = baseBuild + 1n;
+        const updated = project.replace(buildSetting, (_setting, prefix, _version, suffix) =>
+            `${prefix}${next}${suffix}`
+        );
+        run(["gh", "api", "graphql", "--input", "-"], JSON.stringify({
+            query: `mutation ($input: CreateCommitOnBranchInput!) {
+                createCommitOnBranch(input: $input) { commit { oid } }
+            }`,
+            variables: {
+                input: {
+                    branch: { repositoryNameWithOwner: repository, branchName: headRefName },
+                    expectedHeadOid: headRefOid,
+                    message: { headline: `ci: set macos build number to ${next}` },
+                    fileChanges: { additions: [{ path: projectPath, contents: Buffer.from(updated).toString("base64") }] },
+                },
+            },
+        }));
+        console.log(`Updated release PR build number to ${next}`);
         break;
     }
     case "summary": {
@@ -54,5 +127,5 @@ switch (process.argv[2]) {
         break;
     }
     default:
-        throw new Error("Expected the validate, validate-versions, or summary command");
+        throw new Error("Expected validate, validate-versions, bump-build-number, or summary");
 }

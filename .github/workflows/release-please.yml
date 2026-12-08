@@ -39,6 +39,11 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      - name: Update macOS build number in the release PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bun scripts/release-ci.ts bump-build-number
+
       - name: Output Release Status
         env:
           RELEASE_CREATED: ${{ steps.release.outputs.release_created }}

@@ -16,11 +16,15 @@ Release Please updates `MARKETING_VERSION` in both Xcode build configurations
 alongside `frontend/package.json` in each release PR. Keep the
 `x-release-please-version` annotations when editing the Xcode project.
 
-Increment the build number (`CURRENT_PROJECT_VERSION`) in the Xcode project
-before each App Store Connect upload, including repeat uploads for the same
-marketing version. The Mac needs the Apple Distribution certificate and private
-key for team `C9VXW45UBV`. Sign in to App Store Connect in Xcode to upload the
-archive.
+The release workflow sets `CURRENT_PROJECT_VERSION` to the build number on
+`main` plus one. If the release PR already has a higher build number, the
+workflow keeps it. Before uploading, verify that the build number exceeds every
+build already uploaded to App Store Connect. For a repeat upload of the same
+marketing version, increment the build number in both Xcode configurations
+and record it on `main` so the next release starts from the updated number.
+
+The Mac needs the Apple Distribution certificate and private key for team
+`C9VXW45UBV`. Sign in to App Store Connect in Xcode to upload the archive.
 
 ## Before uploading an archive
 
