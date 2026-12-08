@@ -12,11 +12,15 @@ dSYM UUID matches the app executable, strips DWARF from the app binary, and
 places the dSYM in Xcode's archive output. Xcode signs the copied app after
 the script completes.
 
-The default marketing version is `0.9.0` and the initial build number is
-`19`. Increment `CURRENT_PROJECT_VERSION` in the Xcode project before each
-new App Store Connect upload. The Mac needs the Apple Distribution certificate
-and private key for team `C9VXW45UBV`; Xcode must be signed in to App Store
-Connect to upload the archive.
+Release Please updates `MARKETING_VERSION` in both Xcode build configurations
+alongside `frontend/package.json` in each release PR. Keep the
+`x-release-please-version` annotations when editing the Xcode project.
+
+Increment the build number (`CURRENT_PROJECT_VERSION`) in the Xcode project
+before each App Store Connect upload, including repeat uploads for the same
+marketing version. The Mac needs the Apple Distribution certificate and private
+key for team `C9VXW45UBV`. Sign in to App Store Connect in Xcode to upload the
+archive.
 
 ## Before uploading an archive
 
