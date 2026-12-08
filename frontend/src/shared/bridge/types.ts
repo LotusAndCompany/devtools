@@ -180,6 +180,10 @@ export type HttpResponse = {
     bytes: number;
 };
 
+export type JwtPart =
+    | { status: "decoded"; json: string }
+    | { status: "invalidBase64" | "invalidJson" | "tooLarge" };
+
 export type OperationContracts = {
     formatJson: {
         input: { text: string; indentation: JsonIndentation };
@@ -211,6 +215,12 @@ export type OperationContracts = {
                 rightChanged: boolean;
             }>;
         };
+    };
+    decodeJwt: {
+        input: { token: string };
+        output:
+            | { status: "empty" | "invalidStructure" }
+            | { status: "decoded"; header: JwtPart; payload: JwtPart; signature: string };
     };
     renderMarkdown: { input: { markdown: string }; output: { html: string } };
     generateQr: {

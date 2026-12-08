@@ -70,6 +70,13 @@ const regexMatch = object({
     groups: arrayOf(regexCapture),
 });
 
+const jwtPart = union(
+    object({ status: literal("decoded"), json: string }),
+    object({
+        status: union(literal("invalidBase64"), literal("invalidJson"), literal("tooLarge")),
+    }),
+);
+
 const outputValidators = {
     formatJson: object({ text: string }),
     openTextFile: object({ text: string, fileName: string }),
@@ -81,6 +88,15 @@ const outputValidators = {
             object({ left: string, right: string, leftChanged: boolean, rightChanged: boolean }),
         ),
     }),
+    decodeJwt: union(
+        object({ status: union(literal("empty"), literal("invalidStructure")) }),
+        object({
+            status: literal("decoded"),
+            header: jwtPart,
+            payload: jwtPart,
+            signature: string,
+        }),
+    ),
     renderMarkdown: object({ html: string }),
     generateQr: object({ content: string, imageDataUrl: string }),
     saveQrImage: object({ fileName: string }),

@@ -2,8 +2,10 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+mod jwt;
 mod tools;
 
+pub use jwt::decode_jwt;
 pub use tools::{
     command_data, convert_data, edit_image, evaluate_regex, generate_qr, image_preview_data_url,
     load_image, render_markdown, save_image_bytes, split_image,
