@@ -20,8 +20,12 @@ The release workflow sets `CURRENT_PROJECT_VERSION` to the build number on
 `main` plus one. If the release PR already has a higher build number, the
 workflow keeps it. Before uploading, verify that the build number exceeds every
 build already uploaded to App Store Connect. For a repeat upload of the same
-marketing version, increment the build number in both Xcode configurations
-and record it on `main` so the next release starts from the updated number.
+marketing version, increment the build number in both Xcode configurations.
+
+After uploading, check the actual build number in App Store Connect under
+**TestFlight > macOS > Build Uploads**. If it is higher than the number in
+`main`, update `CURRENT_PROJECT_VERSION` in both Xcode configurations on `main`
+to the uploaded number. Xcode can assign a higher number during upload.
 
 The Mac needs the Apple Distribution certificate and private key for team
 `C9VXW45UBV`. Sign in to App Store Connect in Xcode to upload the archive.

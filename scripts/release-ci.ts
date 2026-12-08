@@ -4,6 +4,7 @@ import { join } from "node:path";
 const root = join(import.meta.dir, "..");
 const projectPath = "macos/PetalArchive.xcodeproj/project.pbxproj";
 const buildSetting = /^([ \t]*CURRENT_PROJECT_VERSION[ \t]*=[ \t]*)([1-9]\d*)([ \t]*;)/gm;
+const command = process.argv[2];
 
 function buildNumber(project: string): bigint {
     const versions = [...project.matchAll(buildSetting)].map(([, , version]) => version);
@@ -23,7 +24,7 @@ function run(args: string[], stdin?: string): string {
     return result.stdout.toString();
 }
 
-switch (process.argv[2]) {
+switch (command) {
     case "validate": {
         for (const name of ["release-please-config.json", ".release-please-manifest.json"]) {
             try {
@@ -66,6 +67,7 @@ switch (process.argv[2]) {
         console.log(`Release versions match (${version}, build ${build})`);
         break;
     }
+    case "snapshot-build-number":
     case "bump-build-number": {
         const { GITHUB_REPOSITORY: repository, GITHUB_REF_NAME: base } = process.env;
         if (!repository || !base) throw new Error("GitHub Actions must set GITHUB_REPOSITORY and GITHUB_REF_NAME");
@@ -73,25 +75,36 @@ switch (process.argv[2]) {
         // Find pending PRs so a rerun can recover after a failed build number update.
         const pullRequests = JSON.parse(run([
             "gh", "pr", "list", "--repo", repository, "--base", base, "--state", "open",
-            "--label", "autorelease: pending", "--json", "headRefName,headRefOid,isCrossRepository",
-        ])) as { headRefName: string; headRefOid: string; isCrossRepository: boolean }[];
+            "--label", "autorelease: pending", "--json", "number,headRefName,headRefOid,isCrossRepository",
+        ])) as { number: number; headRefName: string; headRefOid: string; isCrossRepository: boolean }[];
         const releasePullRequests = pullRequests.filter(pr =>
             !pr.isCrossRepository && pr.headRefName.startsWith(`release-please--branches--${base}--components--`)
         );
         if (!releasePullRequests.length) break;
         if (releasePullRequests.length !== 1) throw new Error("Expected a single open Petal release PR");
-        const { headRefName, headRefOid } = releasePullRequests[0];
+        const { number, headRefName, headRefOid } = releasePullRequests[0];
 
         const projectAt = (ref: string) => run([
             "gh", "api", `repos/${repository}/contents/${projectPath}`,
             "--method", "GET", "--raw-field", `ref=${ref}`,
             "--header", "Accept: application/vnd.github.raw+json",
         ]);
-        const baseBuild = buildNumber(projectAt(base));
         const project = projectAt(headRefOid);
-        if (buildNumber(project) > baseBuild) break;
+        const current = buildNumber(project);
+        if (command === "snapshot-build-number") {
+            const output = process.env.GITHUB_OUTPUT;
+            if (!output) throw new Error("GitHub Actions must set GITHUB_OUTPUT");
+            appendFileSync(output, `pr_number=${number}\nbuild_number=${current}\n`);
+            break;
+        }
 
-        const next = baseBuild + 1n;
+        const minimum = buildNumber(projectAt(base)) + 1n;
+        const { PREVIOUS_RELEASE_PR, PREVIOUS_BUILD_NUMBER } = process.env;
+        const previous = PREVIOUS_RELEASE_PR === String(number) && PREVIOUS_BUILD_NUMBER
+            ? BigInt(PREVIOUS_BUILD_NUMBER)
+            : 0n;
+        const next = previous > minimum ? previous : minimum;
+        if (current >= next) break;
         const updated = project.replace(buildSetting, (_setting, prefix, _version, suffix) =>
             `${prefix}${next}${suffix}`
         );
@@ -127,5 +140,5 @@ switch (process.argv[2]) {
         break;
     }
     default:
-        throw new Error("Expected validate, validate-versions, bump-build-number, or summary");
+        throw new Error("Expected validate, validate-versions, snapshot-build-number, bump-build-number, or summary");
 }
