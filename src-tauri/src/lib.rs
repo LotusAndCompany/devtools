@@ -16,7 +16,11 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
+#[cfg(target_os = "macos")]
+mod app_menu;
+
 const CONTRACT_VERSION: &str = "2";
+const COPYRIGHT: &str = "2025 © Lotus&Company Inc. All rights reserved.";
 const MAX_VALUE_BYTES: usize = 1024 * 1024;
 const MAX_MESSAGE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_SETTINGS_BYTES: u64 = 64 * 1024;
@@ -2320,6 +2324,8 @@ fn execute_operation(
                 .map_err(|_| Failure::new("INTERNAL_ERROR", "Settings lock was poisoned."))?;
             let path = settings_path(app)?;
             let mut settings = load_settings(&path)?;
+            #[cfg(target_os = "macos")]
+            let language_changed = settings.language != update.language;
             settings.language = update.language;
             settings.theme = update.theme;
             settings.show_sidebar_on_startup = update.show_sidebar_on_startup;
@@ -2328,6 +2334,10 @@ fn execute_operation(
             settings.remember_window_size = update.remember_window_size;
             settings.remember_window_position = update.remember_window_position;
             save_settings(&path, &settings)?;
+            #[cfg(target_os = "macos")]
+            if language_changed {
+                app_menu::update_language(app, settings.language);
+            }
             if let Some(window) = app.get_webview_window("main") {
                 window.set_always_on_top(always_on_top).map_err(|_| {
                     Failure::new("IO_ERROR", "Could not update the always-on-top setting.")
@@ -2361,7 +2371,7 @@ fn execute_operation(
                 "revision": option_env!("PETAL_GIT_REVISION").unwrap_or("unknown"),
                 "buildEnvironment": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
                 "runtime": "Tauri 2",
-                "copyright": "2025 © Lotus&Company Inc. All rights reserved.",
+                "copyright": COPYRIGHT,
                 "licenseText": license_text,
             }))
         }
@@ -2650,7 +2660,13 @@ fn cancel_operation(state: State<'_, BridgeState>, request_id: String) {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .enable_macos_default_menu(false)
+        .on_menu_event(app_menu::on_event);
+
+    builder
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -2660,7 +2676,15 @@ pub fn run() {
                 std::io::Error::other("Could not safely import legacy settings")
             })?;
             let config_dir = app.path().app_config_dir()?;
-            if let Ok(settings) = load_settings(&config_dir.join("settings.json")) {
+            let settings = load_settings(&config_dir.join("settings.json"));
+            #[cfg(target_os = "macos")]
+            app_menu::install(
+                app.handle(),
+                settings
+                    .as_ref()
+                    .map_or("en", |settings| &settings.language),
+            )?;
+            if let Ok(settings) = settings {
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.set_always_on_top(settings.always_on_top);
                     if settings.remember_window_size {
