@@ -1,6 +1,6 @@
 # Third-party notices
 
-These notices cover the 365 Rust normal dependencies selected for `aarch64-apple-darwin` and the 21-package macOS frontend dependency closure at the locked versions recorded below. The Rust list excludes build-only, development-only, and unselected lockfile packages. Additional web build dependencies are listed below.
+These notices list the locked versions of the 365 Rust dependencies in the normal dependency graph for `aarch64-apple-darwin` and the 21 packages required by the macOS frontend, including its transitive dependencies. The Rust list excludes build-only dependencies, development-only dependencies, and lockfile entries outside that selection. A separate section lists additional dependencies for the web build.
 
 `license` values are transcribed from package metadata. Package license and notice texts are included after line-ending and trailing-whitespace normalization; only byte-identical normalized texts are deduplicated. For Rust crates whose published archives omitted a license file, exact upstream license files at the crate source commit are included where available. The declared SPDX license text is included for `plist` and `selectors`, whose source repositories and published archives did not provide license text files. The SPDX license expression remains visible in the package index.
 
