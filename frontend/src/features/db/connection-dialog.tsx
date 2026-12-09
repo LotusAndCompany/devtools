@@ -1,5 +1,5 @@
 import { cn } from "@/shared/lib/utils";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -38,6 +38,7 @@ interface DatabaseConnectionDialogProps {
     username: string;
     password: string;
     selectedFileName: string;
+    feedback: ReactNode;
     onOpenChange: (open: boolean) => void;
     onTypeChange: (value: DatabaseDriver) => void;
     onHostChange: (value: string) => void;
@@ -62,6 +63,7 @@ export function DatabaseConnectionDialog({
     username,
     password,
     selectedFileName,
+    feedback,
     onOpenChange,
     onTypeChange,
     onHostChange,
@@ -244,6 +246,7 @@ export function DatabaseConnectionDialog({
                         </div>
                     </div>
                 </div>
+                {feedback}
                 <DialogFooter>
                     <DialogClose render={<Button variant="outline" />}>
                         {text(locale, "Close", "閉じる")}

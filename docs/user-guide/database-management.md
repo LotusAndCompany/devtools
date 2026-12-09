@@ -63,8 +63,14 @@ Click **Close** to dismiss the dialog.
 |-------|-------------|----------|
 | Database Name | Path to the `.db`, `.sqlite`, or `.sqlite3` file | Yes |
 
-- Use **Choose SQLite file** to select a database file
-- No host, username, or password required
+- Use **Choose SQLite file** to select a database file.
+- When **Connect** prompts for folder access, select the folder containing the
+  database. SQLite uses this folder for its journal and WAL files.
+- On macOS, Petal saves the permission for future connections. If it cannot save
+  the permission, you can keep using the current connection and choose the folder
+  again when prompted. Earlier history entries may prompt for folder access the
+  first time you reconnect.
+- No host, username, or password required.
 
 #### MySQL / PostgreSQL
 

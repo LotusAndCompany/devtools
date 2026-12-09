@@ -3161,6 +3161,8 @@ dependencies = [
  "base64 0.22.1",
  "futures-util",
  "image",
+ "objc2",
+ "objc2-foundation",
  "petal-core",
  "plist",
  "reqwest",

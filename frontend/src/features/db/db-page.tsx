@@ -1,6 +1,7 @@
 import { toolPage } from "@/shared/layout-classes";
 import { useEffect, useState } from "react";
 import { Effect } from "effect";
+import { FeedbackAlert } from "@/shared/components/feedback-alert";
 import { Button } from "@/shared/components/ui/button";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
 import type { DatabaseConnectionInput, DatabaseDriver } from "@/shared/bridge/types";
@@ -22,6 +23,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
     const [history, setHistory] = useState<DatabaseHistoryEntry[]>([]);
     const [selectedFileName, setSelectedFileName] = useState("");
     const [connected, setConnected] = useState(false);
+    const [folderAccessNeedsRenewal, setFolderAccessNeedsRenewal] = useState(false);
     const [displayName, setDisplayName] = useState("");
     const [tables, setTables] = useState<string[]>([]);
     const [connectionDialogOpen, setConnectionDialogOpen] = useState(false);
@@ -100,13 +102,17 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 }
             });
             if (selected && !result.connected) {
-                const connectedResult = yield* run("databaseConnect", { type: "sqlite" });
-                if (mounted && connectedResult.connected) {
+                yield* Effect.sync(() => setType("sqlite"));
+                const connectedResult = yield* execute("databaseConnect", { type: "sqlite" });
+                if (mounted && connectedResult) {
                     yield* Effect.sync(() => {
                         setConnected(true);
                         setConnectedType("sqlite");
                         setDisplayName(connectedResult.displayName || `SQLite: ${selected}`);
                         setTables(connectedResult.tables);
+                        setFolderAccessNeedsRenewal(
+                            connectedResult.sqliteFolderAccessNeedsRenewal === true,
+                        );
                     });
                 }
             }
@@ -116,9 +122,8 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             mounted = false;
             interrupt();
         };
-        // Refresh the cache when the native operation runner changes after bridge setup.
-        // oxlint-disable-next-line react/exhaustive-effect-dependencies
-    }, [active, databaseNavigationVersion, run]);
+        // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A new file drop refreshes the selection even when the tool is already active.
+    }, [active, databaseNavigationVersion, execute, run]);
     const selectFile = () =>
         execute("databaseSelectFile", {}).pipe(
             Effect.tap((result) =>
@@ -136,9 +141,11 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                     ? type
                     : (history.find((item) => item.index === historyIndex)?.type ?? type);
             const payload: DatabaseConnectionInput =
-                historyIndex === undefined
-                    ? { type, host, database, username, password }
-                    : { historyIndex, password };
+                historyIndex !== undefined
+                    ? { historyIndex, password }
+                    : type === "sqlite"
+                      ? { type }
+                      : { type, host, database, username, password };
             const result = yield* execute("databaseConnect", payload);
             if (!result) return;
             yield* Effect.sync(() => {
@@ -154,6 +161,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 setTables(result.tables);
                 setConnectionDialogOpen(false);
                 setPassword("");
+                setFolderAccessNeedsRenewal(result.sqliteFolderAccessNeedsRenewal === true);
             });
             yield* refreshHistory();
         });
@@ -184,12 +192,14 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             Effect.tap(() =>
                 Effect.sync(() => {
                     setConnected(false);
+                    setFolderAccessNeedsRenewal(false);
                     setDisplayName("");
                     setTables([]);
                     setSelectedFileName("");
                 }),
             ),
         );
+    const feedback = <OutputMessage locale={locale} error={error} onDismiss={() => setError("")} />;
     return (
         <div className={toolPage}>
             <Heading title={text(locale, "Database", "データベース")} />
@@ -227,6 +237,22 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                     {text(locale, "New SQL", "SQLを追加")}
                 </Button>
             </div>
+            {folderAccessNeedsRenewal && (
+                <FeedbackAlert
+                    title={text(
+                        locale,
+                        "SQLite folder access could not be saved",
+                        "SQLiteフォルダへのアクセス権限を保存できませんでした",
+                    )}
+                    description={text(
+                        locale,
+                        "You can keep using this connection. You may need to choose the folder again the next time you connect.",
+                        "現在の接続はそのまま使えます。次回の接続時にフォルダを選び直す必要がある場合があります。",
+                    )}
+                    onDismiss={() => setFolderAccessNeedsRenewal(false)}
+                    dismissLabel={text(locale, "Dismiss", "閉じる")}
+                />
+            )}
             <div className="min-h-0 grid grid-cols-[minmax(260px,_0.65fr)_minmax(0,_1.35fr)] gap-(--space-16) items-start [@media(max-width:900px)]:grid-cols-1">
                 <TableBrowser
                     locale={locale}
@@ -267,6 +293,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 username={username}
                 password={password}
                 selectedFileName={selectedFileName}
+                feedback={feedback}
                 onOpenChange={setConnectionDialogOpen}
                 onTypeChange={setType}
                 onHostChange={setHost}
@@ -278,7 +305,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 onSelectFile={() => runUiEffect(selectFile())}
                 onDisconnect={() => runUiEffect(disconnect())}
             />
-            <OutputMessage locale={locale} error={error} onDismiss={() => setError("")} />
+            {!connectionDialogOpen && feedback}
         </div>
     );
 }

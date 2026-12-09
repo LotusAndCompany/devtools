@@ -18,12 +18,15 @@ use tauri_plugin_dialog::{DialogExt, FilePath};
 
 #[cfg(target_os = "macos")]
 mod app_menu;
+#[cfg(target_os = "macos")]
+mod sqlite_access;
 
 const CONTRACT_VERSION: &str = "2";
 const COPYRIGHT: &str = "2025 © Lotus&Company Inc. All rights reserved.";
 const MAX_VALUE_BYTES: usize = 1024 * 1024;
 const MAX_MESSAGE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_SETTINGS_BYTES: u64 = 64 * 1024;
+const MAX_DATABASE_HISTORY_BYTES: u64 = 1024 * 1024;
 const MAX_LEGACY_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_CLIPBOARD_IMAGE_PIXELS: u64 = 100_000_000;
 const EVENT_NAME: &str = "native-bridge";
@@ -65,6 +68,7 @@ const SUPPORTED_OPERATIONS: &[&str] = &[
 struct BridgeState {
     operations: Arc<Mutex<HashMap<String, Arc<AtomicBool>>>>,
     settings_lock: Arc<Mutex<()>>,
+    database_connection_lock: Arc<tokio::sync::Mutex<()>>,
     image: Arc<Mutex<Option<CurrentImage>>>,
     dropped_image: Arc<Mutex<Option<PathBuf>>>,
     image_lock: Arc<Mutex<()>>,
@@ -80,14 +84,16 @@ struct CurrentImage {
 
 #[derive(Default)]
 struct DatabaseState {
-    pool: Option<sqlx::AnyPool>,
     connection: Option<DatabaseConnection>,
     selected_file: Option<PathBuf>,
 }
 
 #[derive(Clone)]
 struct DatabaseConnection {
+    pool: sqlx::AnyPool,
     driver: String,
+    #[cfg(target_os = "macos")]
+    _sqlite_access: Option<Arc<sqlite_access::FolderAccess>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -99,6 +105,8 @@ struct StoredDatabaseConnection {
     database: String,
     username: String,
     display_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sqlite_folder_bookmark: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1165,6 +1173,7 @@ fn legacy_database_history(
             database,
             username,
             display_name,
+            sqlite_folder_bookmark: None,
         });
     }
     Ok(history)
@@ -1216,25 +1225,21 @@ fn common_database_driver(driver: &str) -> Option<&'static str> {
 }
 
 fn read_database_history(path: &Path) -> Result<Vec<StoredDatabaseConnection>, Failure> {
-    let mut file = match File::open(path) {
+    let file = match File::open(path) {
         Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(Failure::new("IO_ERROR", error.to_string())),
     };
-    if file
-        .metadata()
-        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?
-        .len()
-        > MAX_SETTINGS_BYTES
-    {
+    let mut bytes = Vec::new();
+    file.take(MAX_DATABASE_HISTORY_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+    if bytes.len() as u64 > MAX_DATABASE_HISTORY_BYTES {
         return Err(Failure::new(
             "SIZE_LIMIT_EXCEEDED",
             "Database history file is too large.",
         ));
     }
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)
-        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
     let history: Vec<StoredDatabaseConnection> = serde_json::from_slice(&bytes)
         .map_err(|_| Failure::new("INVALID_SETTINGS", "Database history file is invalid."))?;
     Ok(history
@@ -1256,6 +1261,12 @@ fn save_database_history(path: &Path, entry: StoredDatabaseConnection) -> Result
     history.truncate(10);
     let bytes = serde_json::to_vec(&history)
         .map_err(|error| Failure::new("INTERNAL_ERROR", error.to_string()))?;
+    if bytes.len() as u64 > MAX_DATABASE_HISTORY_BYTES {
+        return Err(Failure::new(
+            "SIZE_LIMIT_EXCEEDED",
+            "Database history file is too large.",
+        ));
+    }
     atomic_write(path, &bytes)
 }
 
@@ -1277,15 +1288,12 @@ fn database_history_result(app: &AppHandle, state: &BridgeState) -> Result<Value
         .and_then(|path| path.file_name())
         .and_then(|name| name.to_str())
         .unwrap_or_default();
-    let connected = database.pool.as_ref().is_some_and(|pool| !pool.is_closed());
-    let connected_type = if connected {
-        database
-            .connection
-            .as_ref()
-            .map_or("", |connection| connection.driver.as_str())
-    } else {
-        ""
-    };
+    let connection = database
+        .connection
+        .as_ref()
+        .filter(|connection| !connection.pool.is_closed());
+    let connected = connection.is_some();
+    let connected_type = connection.map_or("", |connection| connection.driver.as_str());
     Ok(
         json!({"history":visible, "selectedFileName":selected_file_name, "connected":connected, "connectedType":connected_type}),
     )
@@ -1608,6 +1616,10 @@ async fn database_operation(
 ) -> Result<Value, Failure> {
     match request.operation.as_str() {
         "databaseConnect" => {
+            let _change = state.database_connection_lock.lock().await;
+            if cancelled.load(Ordering::Relaxed) {
+                return Err(Failure::new("CANCELLED", "Operation was cancelled."));
+            }
             let history_path = database_history_path(app)?;
             let history = read_database_history(&history_path)?;
             let (driver, host, database, username, password, selected_file) = if let Some(index) =
@@ -1616,18 +1628,8 @@ async fn database_operation(
                 let record = history.get(index as usize).ok_or_else(|| {
                     Failure::new("INVALID_INPUT", "Select a valid saved connection.")
                 })?;
-                let selected_file = if record.driver == "sqlite" {
-                    let path = PathBuf::from(&record.database);
-                    if !path.is_file() {
-                        return Err(Failure::new(
-                            "PERMISSION_DENIED",
-                            "The saved SQLite file is no longer available.",
-                        ));
-                    }
-                    Some(path.clone())
-                } else {
-                    None
-                };
+                let selected_file =
+                    (record.driver == "sqlite").then(|| PathBuf::from(&record.database));
                 (
                     record.driver.clone(),
                     record.host.clone(),
@@ -1661,12 +1663,6 @@ async fn database_operation(
                         .ok_or_else(|| {
                             Failure::new("INVALID_INPUT", "Choose a SQLite file before connecting.")
                         })?;
-                    if !selected.is_file() {
-                        return Err(Failure::new(
-                            "PERMISSION_DENIED",
-                            "Could not access the selected database file.",
-                        ));
-                    }
                     (
                         driver,
                         String::new(),
@@ -1698,6 +1694,27 @@ async fn database_operation(
                     )
                 }
             };
+            #[cfg(target_os = "macos")]
+            let (sqlite_access, sqlite_folder_bookmark) = if let Some(path) = selected_file.clone()
+            {
+                let bookmark = history
+                    .iter()
+                    .find(|entry| entry.driver == "sqlite" && entry.database == database)
+                    .and_then(|entry| entry.sqlite_folder_bookmark.clone());
+                let app = app.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    sqlite_access::authorize(&app, &path, bookmark.as_deref())
+                })
+                .await
+                .map_err(|error| Failure::new("INTERNAL_ERROR", error.to_string()))??
+            } else {
+                (None, None)
+            };
+            #[cfg(not(target_os = "macos"))]
+            let sqlite_folder_bookmark = None;
+            if cancelled.load(Ordering::Relaxed) {
+                return Err(Failure::new("CANCELLED", "Operation was cancelled."));
+            }
             let display_name = if driver == "sqlite" {
                 let name = Path::new(&database)
                     .file_name()
@@ -1735,78 +1752,89 @@ async fn database_operation(
                 pool.close().await;
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
+            let mut sqlite_folder_access_needs_renewal =
+                cfg!(target_os = "macos") && driver == "sqlite" && sqlite_folder_bookmark.is_none();
             let history_entry = StoredDatabaseConnection {
                 driver: driver.clone(),
                 host: host.clone(),
                 database: database.clone(),
                 username: username.clone(),
                 display_name: display_name.clone(),
+                sqlite_folder_bookmark,
             };
             if let Err(error) = save_database_history(&history_path, history_entry) {
-                pool.close().await;
-                return Err(Failure::new(
-                    "IO_ERROR",
-                    format!(
-                        "Database connected, but connection history could not be saved: {}",
-                        error.message
-                    ),
-                ));
+                if cfg!(target_os = "macos") && driver == "sqlite" {
+                    sqlite_folder_access_needs_renewal = true;
+                } else {
+                    pool.close().await;
+                    return Err(Failure::new(
+                        "IO_ERROR",
+                        format!(
+                            "Database connected, but connection history could not be saved: {}",
+                            error.message
+                        ),
+                    ));
+                }
             }
-            let old_pool = {
+            let old_connection = {
                 let mut database_state = state.database.lock().map_err(|_| {
                     Failure::new("INTERNAL_ERROR", "Database state lock was poisoned.")
                 })?;
-                let old = database_state.pool.replace(pool.clone());
-                database_state.connection = Some(DatabaseConnection {
+                let old = database_state.connection.replace(DatabaseConnection {
+                    pool,
                     driver: driver.clone(),
+                    #[cfg(target_os = "macos")]
+                    _sqlite_access: sqlite_access.map(Arc::new),
                 });
                 if driver == "sqlite" {
                     database_state.selected_file = selected_file;
                 }
                 old
             };
-            if let Some(old_pool) = old_pool {
-                old_pool.close().await;
+            if let Some(old_connection) = old_connection {
+                old_connection.pool.close().await;
             }
-            Ok(json!({"connected":true, "displayName":display_name, "tables":tables}))
+            Ok(json!({
+                "connected": true,
+                "displayName": display_name,
+                "tables": tables,
+                "sqliteFolderAccessNeedsRenewal": sqlite_folder_access_needs_renewal
+            }))
         }
         "databaseDisconnect" => {
-            let old_pool = {
+            let _change = state.database_connection_lock.lock().await;
+            let old_connection = {
                 let mut database_state = state.database.lock().map_err(|_| {
                     Failure::new("INTERNAL_ERROR", "Database state lock was poisoned.")
                 })?;
-                database_state.connection = None;
                 database_state.selected_file = None;
-                database_state.pool.take()
+                database_state.connection.take()
             };
-            if let Some(pool) = old_pool {
-                pool.close().await;
+            if let Some(connection) = old_connection {
+                connection.pool.close().await;
             }
             Ok(json!({"disconnected":true}))
         }
         "databaseTables" | "databaseQuery" => {
-            let (pool, driver) = {
+            let connection = {
                 let database_state = state.database.lock().map_err(|_| {
                     Failure::new("INTERNAL_ERROR", "Database state lock was poisoned.")
                 })?;
-                let pool = database_state
-                    .pool
-                    .clone()
-                    .filter(|pool| !pool.is_closed())
-                    .ok_or_else(|| Failure::new("INVALID_INPUT", "Connect to a database first."))?;
-                let driver = database_state
+                database_state
                     .connection
                     .as_ref()
-                    .map(|connection| connection.driver.clone())
-                    .ok_or_else(|| Failure::new("INVALID_INPUT", "Connect to a database first."))?;
-                (pool, driver)
+                    .filter(|connection| !connection.pool.is_closed())
+                    .cloned()
+                    .ok_or_else(|| Failure::new("INVALID_INPUT", "Connect to a database first."))?
             };
             if request.operation == "databaseTables" {
-                Ok(json!({"tables":database_tables(&pool, &driver, cancelled).await?}))
+                Ok(
+                    json!({"tables":database_tables(&connection.pool, &connection.driver, cancelled).await?}),
+                )
             } else {
                 database_query(
-                    &pool,
-                    &driver,
+                    &connection.pool,
+                    &connection.driver,
                     request.payload["sql"].as_str().expect("validated SQL"),
                     cancelled,
                 )
@@ -1940,6 +1968,10 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         .parent()
         .ok_or_else(|| Failure::new("IO_ERROR", "Target path has no parent directory."))?;
     fs::create_dir_all(directory).map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+    atomic_write_from(directory, path, bytes)
+}
+
+fn atomic_write_from(directory: &Path, path: &Path, bytes: &[u8]) -> Result<(), Failure> {
     let mut temporary = tempfile::NamedTempFile::new_in(directory)
         .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
     temporary
@@ -1950,6 +1982,36 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         .persist(path)
         .map_err(|error| Failure::new("IO_ERROR", error.error.to_string()))?;
     Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn write_selected_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
+    use objc2_foundation::{NSFileManager, NSSearchPathDirectory, NSSearchPathDomainMask, NSURL};
+
+    // The save panel grants access to the selected file, while Foundation supplies a
+    // writable staging directory on the same volume for the atomic rename.
+    let directory = objc2::rc::autoreleasepool(|_| {
+        let destination = NSURL::from_file_path(path)
+            .ok_or_else(|| Failure::new("IO_ERROR", "Invalid save destination."))?;
+        NSFileManager::defaultManager()
+            .URLForDirectory_inDomain_appropriateForURL_create_error(
+                NSSearchPathDirectory::ItemReplacementDirectory,
+                NSSearchPathDomainMask::UserDomainMask,
+                Some(&destination),
+                true,
+            )
+            .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?
+            .to_file_path()
+            .ok_or_else(|| Failure::new("IO_ERROR", "Invalid replacement directory."))
+    })?;
+    let result = atomic_write_from(&directory, path, bytes);
+    let _ = fs::remove_dir(&directory);
+    result
+}
+
+#[cfg(not(target_os = "macos"))]
+fn write_selected_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
+    atomic_write(path, bytes)
 }
 
 fn save_settings(path: &Path, settings: &ApplicationSettings) -> Result<(), Failure> {
@@ -1965,19 +2027,6 @@ fn save_settings(path: &Path, settings: &ApplicationSettings) -> Result<(), Fail
 fn selected_path(file: FilePath) -> Result<PathBuf, Failure> {
     file.into_path()
         .map_err(|error| Failure::new("IO_ERROR", error.to_string()))
-}
-
-fn with_png_extension(path: PathBuf) -> PathBuf {
-    if path
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("png"))
-    {
-        return path;
-    }
-    let mut path = path.into_os_string();
-    path.push(".png");
-    PathBuf::from(path)
 }
 
 fn clipboard_image_from_png(bytes: &[u8]) -> Result<tauri::image::Image<'static>, Failure> {
@@ -2050,7 +2099,7 @@ fn write_text_file(path: &Path, text: &str) -> Result<Value, Failure> {
             "Text to save is larger than 1 MiB.",
         ));
     }
-    atomic_write(path, bytes)?;
+    write_selected_file(path, bytes)?;
     let file_name = path
         .file_name()
         .and_then(|name| name.to_str())
@@ -2163,8 +2212,8 @@ fn execute_operation(
             if cancelled.load(Ordering::Relaxed) {
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
-            let path = with_png_extension(selected_path(selection)?);
-            atomic_write(&path, &bytes)?;
+            let path = selected_path(selection)?;
+            write_selected_file(&path, &bytes)?;
             let file_name = path
                 .file_name()
                 .and_then(|name| name.to_str())
@@ -2536,7 +2585,7 @@ fn image_operation(
                     let path = selected_path(selection)?;
                     progress(30, "Saving image");
                     let bytes = petal_core::save_image_bytes(&current.current, &path)?;
-                    atomic_write(&path, &bytes)?;
+                    write_selected_file(&path, &bytes)?;
                     Ok(
                         json!({"fileName":path.file_name().and_then(|name| name.to_str()).unwrap_or_default()}),
                     )
@@ -2975,22 +3024,6 @@ mod tests {
     }
 
     #[test]
-    fn qr_save_paths_keep_or_append_png_suffix() {
-        assert_eq!(
-            with_png_extension(PathBuf::from("qrcode")),
-            PathBuf::from("qrcode.png")
-        );
-        assert_eq!(
-            with_png_extension(PathBuf::from("qrcode.jpg")),
-            PathBuf::from("qrcode.jpg.png")
-        );
-        assert_eq!(
-            with_png_extension(PathBuf::from("qrcode.PNG")),
-            PathBuf::from("qrcode.PNG")
-        );
-    }
-
-    #[test]
     fn validates_contract_version_ids_limits_and_payloads() {
         let request = |version: &str, id: &str, text: &str| {
             json!({
@@ -3026,6 +3059,14 @@ mod tests {
         let output = write_text_file(&path, "こんにちは").unwrap();
         assert_eq!(output["bytesWritten"], "こんにちは".len());
         assert_eq!(read_text_file(&path).unwrap()["text"], "こんにちは");
+        write_text_file(&path, "上書き").unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "上書き");
+        let oversized = "x".repeat(MAX_VALUE_BYTES + 1);
+        assert_eq!(
+            write_text_file(&path, &oversized).unwrap_err().code,
+            "SIZE_LIMIT_EXCEEDED"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), "上書き");
         fs::write(&path, [0xff]).unwrap();
         assert_eq!(read_text_file(&path).unwrap_err().code, "INVALID_ENCODING");
         fs::write(&path, vec![b'x'; MAX_VALUE_BYTES + 1]).unwrap();
@@ -3105,7 +3146,7 @@ mod tests {
     }
 
     #[test]
-    fn database_history_normalizes_legacy_qt_driver_names() {
+    fn database_history_normalizes_legacy_drivers_and_saves_folder_bookmarks() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("database-history.json");
         fs::write(
@@ -3115,6 +3156,15 @@ mod tests {
         .unwrap();
 
         let history = read_database_history(&path).unwrap();
+        assert!(history[0].sqlite_folder_bookmark.is_none());
+        let mut upgraded = history[0].clone();
+        upgraded.sqlite_folder_bookmark = Some("dGVzdA==".to_owned());
+        save_database_history(&path, upgraded).unwrap();
+        let history = read_database_history(&path).unwrap();
+        assert_eq!(
+            history[0].sqlite_folder_bookmark.as_deref(),
+            Some("dGVzdA==")
+        );
         assert_eq!(
             history
                 .iter()

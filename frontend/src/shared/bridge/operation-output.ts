@@ -165,11 +165,14 @@ const outputValidators = {
         connectedType: union(databaseDriver, literal("")),
     }),
     databaseSelectFile: object({ selected: literal(true), fileName: string }),
-    databaseConnect: object({
-        connected: literal(true),
-        displayName: string,
-        tables: arrayOf(string),
-    }),
+    databaseConnect: object(
+        {
+            connected: literal(true),
+            displayName: string,
+            tables: arrayOf(string),
+        },
+        { sqliteFolderAccessNeedsRenewal: boolean },
+    ),
     databaseDisconnect: object({ disconnected: literal(true) }),
     databaseQuery: object({
         columns: arrayOf(string),

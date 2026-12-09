@@ -292,7 +292,12 @@ export type OperationContracts = {
     };
     databaseConnect: {
         input: DatabaseConnectionInput;
-        output: { connected: true; displayName: string; tables: string[] };
+        output: {
+            connected: true;
+            displayName: string;
+            tables: string[];
+            sqliteFolderAccessNeedsRenewal?: boolean;
+        };
     };
     databaseDisconnect: { input: EmptyOperationInput; output: { disconnected: true } };
     databaseQuery: {
