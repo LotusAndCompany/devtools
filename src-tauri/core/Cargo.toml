@@ -6,19 +6,28 @@ edition = "2021"
 license = "Apache-2.0"
 publish = false
 
+[lib]
+crate-type = ["rlib", "cdylib"]
+
 [dependencies]
 ammonia = "4"
 base64 = "0.22"
 chrono = { version = "0.4", features = ["clock"] }
 fancy-regex = "0.20"
-futures-util = "0.3"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 pulldown-cmark = "0.13"
 qrcode = "0.14"
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream"] }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "2"
 serde_json = { version = "1", features = ["arbitrary_precision"] }
+toml = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+futures-util = "0.3"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream"] }
 tempfile = "3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
-toml = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"

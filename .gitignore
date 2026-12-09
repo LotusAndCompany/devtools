@@ -1,6 +1,7 @@
 # Tauri and frontend build output
 /frontend/node_modules/
 /frontend/dist/
+/frontend/dist-web/
 /src-tauri/target/
 /src-tauri/gen/schemas/
 

@@ -5,17 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:web": "bun ../scripts/build-web-wasm.ts && vite --mode web",
     "dev:tauri": "vite --host 127.0.0.1 --mode tauri-dev",
     "build": "tsc -b && vite build",
+    "build:web": "bun ../scripts/build-web-wasm.ts && tsc -b && vite build --mode web",
     "build:tauri": "tsc -b && vite build --mode tauri-build",
     "lint": "oxlint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "preview": "vite preview --host 127.0.0.1",
+    "preview:web": "vite preview --mode web --host 127.0.0.1",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "tauri:dev": "bun ../scripts/tauri.ts dev",
-    "tauri:build": "bun ../scripts/tauri.ts build"
+    "tauri:build": "bun ../scripts/tauri.ts build",
+    "wasm:dev": "bun run dev:web",
+    "wasm:build": "bun run build:web",
+    "wasm:preview": "bun run preview:web"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -24,10 +30,12 @@
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "effect": "^4.1.0",
+    "fflate": "0.8.2",
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -36,6 +44,7 @@
     "@types/node": "^26.6.9",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "1.16.1",
     "@vitejs/plugin-react": "^6.1.2",
     "happy-dom": "^21.0.4",
     "oxfmt": "^0.80.0",

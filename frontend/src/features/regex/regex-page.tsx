@@ -6,7 +6,7 @@ import {
     actionRow,
     mutedText,
 } from "@/shared/layout-classes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -46,6 +46,9 @@ export function RegexPage({ locale, run }: ToolPageProps) {
     const [replacedText, setReplacedText] = useState("");
     const [quickReference, setQuickReference] = useState(true);
     const [settingsLoaded, setSettingsLoaded] = useState(false);
+    const cancelEvaluation = useRef<(() => void) | undefined>(undefined);
+    const [evaluating, setEvaluating] = useState(false);
+    useEffect(() => () => cancelEvaluation.current?.(), []);
     const evaluate = () =>
         execute("evaluateRegex", {
             pattern,
@@ -212,9 +215,29 @@ export function RegexPage({ locale, run }: ToolPageProps) {
                             rows={14}
                         />
                         <div className={actionRow}>
-                            <Button onClick={() => runUiEffect(evaluate())} disabled={busy}>
+                            <Button
+                                onClick={() => {
+                                    setEvaluating(true);
+                                    cancelEvaluation.current = forkUiEffect(
+                                        evaluate().pipe(
+                                            Effect.ensuring(
+                                                Effect.sync(() => setEvaluating(false)),
+                                            ),
+                                        ),
+                                    );
+                                }}
+                                disabled={busy}
+                            >
                                 {text(locale, "Test pattern", "テスト")}
                             </Button>
+                            {evaluating && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => cancelEvaluation.current?.()}
+                                >
+                                    {text(locale, "Cancel", "キャンセル")}
+                                </Button>
+                            )}
                             <Button
                                 variant="outline"
                                 onClick={() => runUiEffect(copyMatches())}

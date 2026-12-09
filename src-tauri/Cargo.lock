@@ -3143,6 +3143,7 @@ dependencies = [
  "fancy-regex",
  "futures-util",
  "image",
+ "js-sys",
  "pulldown-cmark",
  "qrcode",
  "reqwest",
@@ -3152,6 +3153,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml 1.2.1+spec-1.1.0",
+ "wasm-bindgen",
 ]
 
 [[package]]

@@ -10,6 +10,7 @@ use serde::ser::{SerializeMap, SerializeSeq};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Map, Number, Value};
 use std::fmt;
+#[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::io::Cursor;
 use std::path::Path;
@@ -760,35 +761,36 @@ pub fn generate_qr(payload: &Value) -> Result<(Value, Vec<u8>), Failure> {
 const MAX_IMAGE_PIXELS: u64 = 100_000_000;
 const MAX_IMAGE_PREVIEW_BYTES: usize = 768 * 1024;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn load_image(path: &Path) -> Result<DynamicImage, Failure> {
-    let reader = image::ImageReader::open(path)
-        .and_then(image::ImageReader::with_guessed_format)
-        .map_err(|_| {
-            Failure::new(
-                "INVALID_INPUT",
-                "The selected file is not a supported image.",
-            )
-        })?;
-    let (width, height) = reader.into_dimensions().map_err(|_| {
+    decode_image(|| image::ImageReader::open(path)?.with_guessed_format())
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn load_image_bytes(bytes: &[u8]) -> Result<DynamicImage, Failure> {
+    decode_image(|| image::ImageReader::new(Cursor::new(bytes)).with_guessed_format())
+}
+
+fn decode_image<R: std::io::BufRead + std::io::Seek>(
+    reader: impl Fn() -> std::io::Result<image::ImageReader<R>>,
+) -> Result<DynamicImage, Failure> {
+    let invalid = || {
         Failure::new(
             "INVALID_INPUT",
             "The selected file is not a supported image.",
         )
-    })?;
+    };
+    let (width, height) = reader()
+        .map_err(|_| invalid())?
+        .into_dimensions()
+        .map_err(|_| invalid())?;
     if u64::from(width) * u64::from(height) > MAX_IMAGE_PIXELS {
         return Err(Failure::new(
             "SIZE_LIMIT_EXCEEDED",
             "The selected image exceeds the pixel limit.",
         ));
     }
-    let mut reader = image::ImageReader::open(path)
-        .and_then(image::ImageReader::with_guessed_format)
-        .map_err(|_| {
-            Failure::new(
-                "INVALID_INPUT",
-                "The selected file is not a supported image.",
-            )
-        })?;
+    let mut reader = reader().map_err(|_| invalid())?;
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(width);
     limits.max_image_height = Some(height);
@@ -1083,12 +1085,64 @@ pub fn save_image_bytes(image: &DynamicImage, path: &Path) -> Result<Vec<u8>, Fa
     Ok(bytes.into_inner())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn split_image(
     image: &DynamicImage,
     original_path: &Path,
     folder_path: &Path,
     payload: &Value,
     cancelled: &std::sync::atomic::AtomicBool,
+) -> Result<(), Failure> {
+    let source_base = original_path
+        .file_stem()
+        .and_then(|name| name.to_str())
+        .filter(|name| !name.is_empty())
+        .unwrap_or("image");
+    let suffix = original_path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("png");
+    let format = image::ImageFormat::from_extension(suffix).unwrap_or(image::ImageFormat::Png);
+    let staging = tempfile::tempdir_in(folder_path)
+        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+    let mut outputs = Vec::new();
+    for_each_image_tile(image, payload, cancelled, |x, y, tile| {
+        let name = format!("{source_base}_{x}_{y}.{suffix}");
+        let staged_path = staging.path().join(&name);
+        let mut bytes = Cursor::new(Vec::new());
+        tile.write_to(&mut bytes, format)
+            .map_err(|_| Failure::new("IO_ERROR", "Could not save divided images."))?;
+        fs::write(&staged_path, bytes.into_inner())
+            .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+        outputs.push((staged_path, folder_path.join(name)));
+        Ok(())
+    })?;
+    if outputs.iter().any(|(_, target)| target.exists()) {
+        return Err(Failure::new(
+            "IO_ERROR",
+            "Split image files already exist in the selected folder.",
+        ));
+    }
+    let mut written = Vec::new();
+    for (staged, target) in outputs {
+        if let Err(error) = std::fs::rename(staged, &target) {
+            for path in written {
+                let _ = std::fs::remove_file(path);
+            }
+            return Err(Failure::new(
+                "IO_ERROR",
+                format!("Could not save divided images: {error}"),
+            ));
+        }
+        written.push(target);
+    }
+    Ok(())
+}
+pub(crate) fn for_each_image_tile(
+    image: &DynamicImage,
+    payload: &Value,
+    cancelled: &std::sync::atomic::AtomicBool,
+    mut write_tile: impl FnMut(u32, u32, DynamicImage) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
     let width = image.width();
     let height = image.height();
@@ -1147,19 +1201,6 @@ pub fn split_image(
             "Image split is limited to 10,000 files.",
         ));
     }
-    let source_base = original_path
-        .file_stem()
-        .and_then(|name| name.to_str())
-        .filter(|name| !name.is_empty())
-        .unwrap_or("image");
-    let suffix = original_path
-        .extension()
-        .and_then(|value| value.to_str())
-        .unwrap_or("png");
-    let format = image::ImageFormat::from_extension(suffix).unwrap_or(image::ImageFormat::Png);
-    let staging = tempfile::tempdir_in(folder_path)
-        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
-    let mut outputs = Vec::new();
     for y in 0..y_count {
         for x in 0..x_count {
             if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
@@ -1178,36 +1219,8 @@ pub fn split_image(
             if right <= left || bottom <= top {
                 continue;
             }
-            let name = format!("{source_base}_{x}_{y}.{suffix}");
-            let staged_path = staging.path().join(&name);
-            let mut bytes = Cursor::new(Vec::new());
-            image
-                .crop_imm(left, top, right - left, bottom - top)
-                .write_to(&mut bytes, format)
-                .map_err(|_| Failure::new("IO_ERROR", "Could not save divided images."))?;
-            fs::write(&staged_path, bytes.into_inner())
-                .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
-            outputs.push((staged_path, folder_path.join(name)));
+            write_tile(x, y, image.crop_imm(left, top, right - left, bottom - top))?;
         }
-    }
-    if outputs.iter().any(|(_, target)| target.exists()) {
-        return Err(Failure::new(
-            "IO_ERROR",
-            "Split image files already exist in the selected folder.",
-        ));
-    }
-    let mut written = Vec::new();
-    for (staged, target) in outputs {
-        if let Err(error) = std::fs::rename(staged, &target) {
-            for path in written {
-                let _ = std::fs::remove_file(path);
-            }
-            return Err(Failure::new(
-                "IO_ERROR",
-                format!("Could not save divided images: {error}"),
-            ));
-        }
-        written.push(target);
     }
     Ok(())
 }
@@ -1330,7 +1343,7 @@ fn valid_phone(value: &str) -> bool {
     })
 }
 
-fn encode_png(image: &DynamicImage) -> Result<Vec<u8>, Failure> {
+pub(crate) fn encode_png(image: &DynamicImage) -> Result<Vec<u8>, Failure> {
     let mut bytes = Cursor::new(Vec::new());
     image
         .write_to(&mut bytes, ImageFormat::Png)

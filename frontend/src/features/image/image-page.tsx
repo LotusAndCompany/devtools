@@ -2,9 +2,15 @@ import { toolPage, toolbarRow, mutedText } from "@/shared/layout-classes";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Effect } from "effect";
 import { Button } from "@/shared/components/ui/button";
+import { SelectControl } from "@/shared/components/select-control";
 import { toast } from "@/shared/components/ui/toast";
 import { runUiEffect } from "@/shared/effect";
-import type { ImageEditInput, ImagePreviewResult, ImageSplitInput } from "@/shared/bridge/types";
+import type {
+    ImageEditInput,
+    ImagePreviewResult,
+    ImageSaveFormat,
+    ImageSplitInput,
+} from "@/shared/bridge/types";
 import { Heading, OutputMessage, text, useOperation } from "@/shared/tool-page";
 import type { ToolPageProps } from "@/shared/types";
 import { ImageEditControls } from "./image-edit-controls";
@@ -19,6 +25,8 @@ export function ImagePage({
     onDroppedImageConsumed,
 }: ToolPageProps) {
     const { busy, error, execute, setError } = useOperation(run);
+    const browser = import.meta.env.MODE === "web";
+    const [format, setFormat] = useState<ImageSaveFormat>("png");
     const [image, setImage] = useState("");
     const [fileName, setFileName] = useState("");
     const [width, setWidth] = useState(0);
@@ -60,17 +68,26 @@ export function ImagePage({
             const result = yield* execute("imageEdit", input);
             if (result) yield* Effect.sync(() => updateImage(result));
         });
-    const open = () =>
+    const open = (file?: File) =>
         Effect.gen(function* () {
-            const result = yield* execute("imageOpen", {});
+            const result = yield* execute("imageOpen", file ? { file } : {});
             if (result) yield* Effect.sync(() => updateImage(result));
         });
     const save = () =>
         Effect.gen(function* () {
-            const result = yield* execute("imageSave", {});
+            const extension = format === "jpeg" ? "jpg" : format;
+            const result = yield* execute(
+                "imageSave",
+                browser
+                    ? {
+                          format,
+                          suggestedName: `${fileName.replace(/\.[^.]+$/, "")}-edited.${extension}`,
+                      }
+                    : {},
+            );
             if (result)
                 yield* Effect.sync(() => {
-                    setFileName(result.fileName || fileName);
+                    if (!browser) setFileName(result.fileName || fileName);
                     toast.add({
                         title: text(
                             locale,
@@ -136,7 +153,26 @@ export function ImagePage({
     };
 
     return (
-        <div className={toolPage}>
+        <div
+            className={toolPage}
+            onDragOver={
+                browser
+                    ? (event) => {
+                          if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+                      }
+                    : undefined
+            }
+            onDrop={
+                browser
+                    ? (event) => {
+                          if (!event.dataTransfer.types.includes("Files")) return;
+                          event.preventDefault();
+                          const [file] = event.dataTransfer.files;
+                          if (file && !busy) runUiEffect(open(file));
+                      }
+                    : undefined
+            }
+        >
             <Heading title={text(locale, "Image Editor", "画像編集")} />
             <div className={toolbarRow}>
                 <Button variant="outline" onClick={() => runUiEffect(open())} disabled={busy}>
@@ -159,6 +195,22 @@ export function ImagePage({
                 >
                     {text(locale, "Reset", "リセット")}
                 </Button>
+                {browser && (
+                    <SelectControl
+                        aria-label={text(locale, "Image format", "画像形式")}
+                        className="w-auto min-w-[96px]"
+                        value={format}
+                        onValueChange={setFormat}
+                        disabled={busy || !image}
+                        options={[
+                            { value: "png", label: "PNG" },
+                            { value: "jpeg", label: "JPEG" },
+                            { value: "webp", label: "WebP" },
+                            { value: "gif", label: "GIF" },
+                            { value: "bmp", label: "BMP" },
+                        ]}
+                    />
+                )}
                 <Button onClick={() => runUiEffect(save())} disabled={busy || !image}>
                     {text(locale, "Save image", "画像を保存")}
                 </Button>

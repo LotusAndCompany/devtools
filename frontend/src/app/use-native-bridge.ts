@@ -13,7 +13,7 @@ import {
 } from "@/shared/bridge/types";
 import { connectTauriBridge } from "@/platform/tauri/bridge";
 import { runNativeOperation } from "@/shared/bridge/operation-client";
-import type { NativeBridge } from "@/shared/bridge/native-bridge";
+import { BridgeConnectionError, type NativeBridge } from "@/shared/bridge/native-bridge";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
 import { toolForPage, type PageId } from "./tool-registry";
 import type { DroppedImage, Locale } from "@/shared/types";
@@ -82,7 +82,12 @@ export function useNativeBridge({
             if (event.type === "navigate") onNavigate(event.route);
         };
         const setup = Effect.gen(function* () {
-            const connected = yield* connectTauriBridge();
+            const connected = yield* import.meta.env.MODE === "web"
+                ? Effect.tryPromise({
+                      try: () => import("@/platform/browser/bridge"),
+                      catch: (error) => new BridgeConnectionError(String(error)),
+                  }).pipe(Effect.flatMap(({ connectBrowserBridge }) => connectBrowserBridge()))
+                : connectTauriBridge();
             if (!mounted) return;
             native = connected;
             unsubscribe = connected.subscribe(onEvent);

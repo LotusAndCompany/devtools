@@ -33,6 +33,29 @@ bun run tauri:build
 手順は[macos/README.md](../../macos/README.md)を参照してください。このローカルビルドは
 アプリをアップロード・公開しません。
 
+## ブラウザ版のビルド
+
+リポジトリのルートから、Rust の Wasm ターゲットと
+`src-tauri/Cargo.lock` に記録されたバージョンの CLI をインストールします。
+
+~~~bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --locked --version 0.2.130
+cd frontend
+bun install --frozen-lockfile
+bun run wasm:build
+bun run wasm:preview
+~~~
+
+Vite が表示するローカル URL を開きます。静的ファイルの出力先は
+`frontend/dist-web/` です。開発時は `bun run wasm:dev` を使い、Rust を変更したら
+起動し直してください。ファイルの読み込みと保存には、ブラウザの選択画面と
+ダウンロードを使います。データベース画面では、64 MiB までのローカル SQLite
+ファイルを開けます。SQL による変更はブラウザ内に保持され、コピーを書き出すと
+残せます。WAL を使う DB は、チェックポイント済みの単独ファイルを使用してください。
+MySQL・PostgreSQL への接続には macOS 版が必要です。HTTP リクエストでは、
+接続先が CORS を許可している必要があります。
+
 ## テストとチェック
 
 リポジトリのルートで実行します。

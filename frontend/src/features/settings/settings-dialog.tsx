@@ -182,6 +182,12 @@ function SettingsForm({
             </FormField>
             {(Object.keys(labels) as Array<keyof AppSettings>)
                 .filter((key) => key !== "language" && key !== "theme")
+                .filter(
+                    (key) =>
+                        import.meta.env.MODE !== "web" ||
+                        key === "showSidebarOnStartup" ||
+                        key === "showLastToolOnStartup",
+                )
                 .map((key) => (
                     <Field
                         key={key}
