@@ -3,10 +3,11 @@ import { Effect } from "effect";
 import {
     BRIDGE_CONTRACT_VERSION,
     NativeOperationError,
-    type ApplicationSettings,
+    OperationCancelledError,
     type ImageTakeDroppedResult,
     type OperationInput,
     type OperationName,
+    type OperationOutput,
     type OperationRequest,
     type OperationRunner,
     type BridgeEvent,
@@ -15,6 +16,8 @@ import { connectTauriBridge } from "@/platform/tauri/bridge";
 import { runNativeOperation } from "@/shared/bridge/operation-client";
 import type { NativeBridge } from "@/shared/bridge/native-bridge";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
+import { toast } from "@/shared/components/ui/toast";
+import { text } from "@/shared/tool-page";
 import { toolForPage, type PageId } from "./tool-registry";
 import type { DroppedImage, Locale } from "@/shared/types";
 
@@ -23,7 +26,7 @@ type UseNativeBridgeOptions = {
     activePage: PageId;
     onNavigate: (route: string) => void;
     onDroppedImage: (result: ImageTakeDroppedResult) => void;
-    onStartupSettings: (settings: Partial<ApplicationSettings>) => void;
+    onStartupSettings: (settings: Partial<OperationOutput<"getSettings">>) => void;
 };
 
 export function useNativeBridge({
@@ -67,13 +70,31 @@ export function useNativeBridge({
         let mounted = true;
         let unsubscribe: (() => void) | undefined;
         let native: NativeBridge | null = null;
+        const takeDroppedImage = (connected: NativeBridge) =>
+            runWithBridge(connected, "imageTakeDropped", {}).pipe(
+                Effect.catch((reason) =>
+                    Effect.sync((): ImageTakeDroppedResult => {
+                        if (mounted && !(reason instanceof OperationCancelledError)) {
+                            toast.add({
+                                title: text(
+                                    localeRef.current,
+                                    "Could not open the dropped image",
+                                    "ドロップした画像を開けませんでした",
+                                ),
+                                description: reason.message,
+                                type: "error",
+                            });
+                        }
+                        return { found: false };
+                    }),
+                ),
+            );
         const onEvent = (event: BridgeEvent) => {
             if (event.type === "imageDropAvailable") {
                 if (native) {
                     runUiEffect(
-                        runWithBridge(native, "imageTakeDropped", {}).pipe(
+                        takeDroppedImage(native).pipe(
                             Effect.tap((result) => Effect.sync(() => onDroppedImage(result))),
-                            Effect.catch(() => Effect.void),
                         ),
                     );
                 }
@@ -89,13 +110,11 @@ export function useNativeBridge({
 
             const [droppedImageResult, settings] = yield* Effect.all(
                 [
-                    runWithBridge(connected, "imageTakeDropped", {}).pipe(
-                        Effect.catch(() =>
-                            Effect.succeed<ImageTakeDroppedResult>({ found: false }),
-                        ),
-                    ),
+                    takeDroppedImage(connected),
                     runWithBridge(connected, "getSettings", {}).pipe(
-                        Effect.catch(() => Effect.succeed<Partial<ApplicationSettings>>({})),
+                        Effect.catch(() =>
+                            Effect.succeed<Partial<OperationOutput<"getSettings">>>({}),
+                        ),
                     ),
                 ],
                 { concurrency: "unbounded" },

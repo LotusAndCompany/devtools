@@ -16,22 +16,29 @@ export function DataPage({ locale, run }: ToolPageProps) {
     const { busy, error, execute, setError } = useOperation(run);
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
+    const [outputFormat, setOutputFormat] = useState<DataFormat | null>(null);
     const [format, setFormat] = useState<DataFormat>("json");
     const [indentation, setIndentation] = useState<JsonIndentation>("2");
     const convert = () =>
         Effect.gen(function* () {
             const result = yield* execute("convertData", { input, format, indentation });
-            if (result) yield* Effect.sync(() => setOutput(result.output));
+            if (result) {
+                yield* Effect.sync(() => {
+                    setOutput(result.output);
+                    setOutputFormat(format);
+                });
+            }
         });
     const open = () =>
         Effect.gen(function* () {
             const result = yield* execute("openTextFile", { fileType: "data" });
             if (result) yield* Effect.sync(() => setInput(result.text));
         });
-    const save = () =>
-        execute("saveTextFile", {
+    const save = () => {
+        const savedFormat = outputFormat ?? format;
+        return execute("saveTextFile", {
             text: output,
-            suggestedName: "converted." + (format.startsWith("yaml") ? "yaml" : format),
+            suggestedName: "converted." + (savedFormat.startsWith("yaml") ? "yaml" : savedFormat),
             fileType: "data",
         }).pipe(
             Effect.tap((result) =>
@@ -48,9 +55,11 @@ export function DataPage({ locale, run }: ToolPageProps) {
                 }),
             ),
         );
+    };
     const clear = () => {
         setInput("");
         setOutput("");
+        setOutputFormat(null);
     };
     return (
         <div className={toolPage}>

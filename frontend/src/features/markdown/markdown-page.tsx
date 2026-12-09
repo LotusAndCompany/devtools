@@ -49,12 +49,15 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
             const result = yield* execute("openTextFile", { fileType: "markdown" });
             if (result) yield* Effect.sync(() => setMarkdown(result.text));
         });
-    const save = (html = false) =>
-        execute("saveTextFile", {
-            text: html ? preview : markdown,
-            fileType: html ? "html" : "markdown",
-            suggestedName: html ? "preview.html" : "document.md",
-        }).pipe(
+    const save = (html = false) => {
+        const action = html
+            ? execute("exportMarkdownHtml", { markdown })
+            : execute("saveTextFile", {
+                  text: markdown,
+                  fileType: "markdown",
+                  suggestedName: "document.md",
+              });
+        return action.pipe(
             Effect.tap((result) =>
                 Effect.sync(() => {
                     if (result)
@@ -69,6 +72,7 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
                 }),
             ),
         );
+    };
     const previewDocument = useMemo(() => {
         if (!preview) return "";
         const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">`;
@@ -120,11 +124,7 @@ export function MarkdownPage({ locale, run }: ToolPageProps) {
                 <Button variant="outline" onClick={() => runUiEffect(save())} disabled={busy}>
                     {text(locale, "Save", "保存")}
                 </Button>
-                <Button
-                    variant="outline"
-                    onClick={() => runUiEffect(save(true))}
-                    disabled={!preview || busy}
-                >
+                <Button variant="outline" onClick={() => runUiEffect(save(true))} disabled={busy}>
                     {text(locale, "Export HTML", "HTMLを出力")}
                 </Button>
                 <Field

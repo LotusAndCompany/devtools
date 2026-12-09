@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/features/about";
 import { SettingsDialog } from "@/features/settings";
+import { FeedbackAlert } from "@/shared/components/feedback-alert";
 import { Toaster } from "@/shared/components/ui/toast";
 import { AppShell } from "./app-shell";
 import { ToolStage } from "./tool-stage";
 import { pageForToolId, tools, type PageId } from "./tool-registry";
 import { useDroppedImage, useNativeBridge } from "./use-native-bridge";
 import { openExternalUrl, setNativeTheme, showMainWindow } from "@/platform/tauri/bridge";
-import type { ApplicationSettings } from "@/shared/bridge/types";
+import type { OperationOutput } from "@/shared/bridge/types";
+import { text } from "@/shared/tool-page";
 import type { Locale } from "@/shared/types";
 
 function App() {
@@ -15,6 +17,7 @@ function App() {
         navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en",
     );
     const [activePage, setActivePage] = useState<PageId>("welcome");
+    const [legacySettingsImportFailed, setLegacySettingsImportFailed] = useState(false);
     const [aboutOpen, setAboutOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [databaseNavigationVersion, setDatabaseNavigationVersion] = useState(0);
@@ -45,7 +48,8 @@ function App() {
         [openPage],
     );
     const onStartupSettings = useCallback(
-        (settings: Partial<ApplicationSettings>) => {
+        (settings: Partial<OperationOutput<"getSettings">>) => {
+            if (settings.legacySettingsImportFailed) setLegacySettingsImportFailed(true);
             if (settings.language === "ja_JP") setLocale("ja");
             else if (settings.language === "en") setLocale("en");
             if (
@@ -124,6 +128,24 @@ function App() {
                 onOpenAbout={() => setAboutOpen(true)}
                 onSidebarOpenChange={setSidebarOpen}
             >
+                {legacySettingsImportFailed && (
+                    <div className="px-(--space-24)">
+                        <FeedbackAlert
+                            title={text(
+                                locale,
+                                "Could not import legacy settings",
+                                "旧版の設定を読み込めませんでした",
+                            )}
+                            description={text(
+                                locale,
+                                "Petal opened with its current settings. The original settings file is still available.",
+                                "現在の設定でPetalを起動しました。旧版の設定ファイルはそのまま残っています。",
+                            )}
+                            onDismiss={() => setLegacySettingsImportFailed(false)}
+                            dismissLabel={text(locale, "Dismiss", "閉じる")}
+                        />
+                    </div>
+                )}
                 <ToolStage
                     activePage={activePage}
                     locale={locale}

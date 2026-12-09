@@ -40,9 +40,9 @@ Before updating, also copy these files if they exist:
 
 At startup, if a current settings file is missing and the source plist is
 accessible, Petal imports supported preferences, regex settings, and database
-connection history into the missing files. It keeps the source plist. If the
-import fails, keep the source and any backup the app created. See
-[settings import troubleshooting](../troubleshooting/common-issues.md#petal-fails-to-start-while-importing-settings).
+connection history into the missing files. The source plist stays in place.
+If the import fails, Petal opens with its current settings and displays a
+warning. See [settings import troubleshooting](../troubleshooting/common-issues.md#petal-could-not-import-legacy-settings).
 
 Petal looks for templates in `content/` under its working directory when
 you use Phrase Generation. If your templates do not appear, copy the saved

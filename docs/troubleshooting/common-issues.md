@@ -20,13 +20,16 @@ signature used for App Store releases. Install the supported public version
 from the [Mac App Store](https://apps.apple.com/jp/app/devtools/id6736692957?mt=12).
 Do not bypass macOS security prompts for an unverified build.
 
-## Petal fails to start while importing settings
+## Petal could not import legacy settings
 
-Keep the source settings file and any backup created by the app at
-`migration/qsettings-source.plist` inside its app data folder. If you have a
-known-good backup of the app data, follow
+Petal opens with its current settings and keeps the original settings file in
+place. If you have a known-good backup of the app data, follow
 [Backup and recovery](../getting-started/installation.md#backup-and-recovery)
-to restore it. Once you have corrected the cause of the error, reopen Petal.
+to restore it. Once you have corrected the cause of the import error, reopen Petal.
+
+An earlier Petal build may have copied the original plist to
+`migration/qsettings-source.plist` inside the app data folder. Treat that copy
+as privately as the original settings file.
 
 If the issue persists, report the error message and macOS version. Keep settings
 files, database passwords, and connection details out of the report.

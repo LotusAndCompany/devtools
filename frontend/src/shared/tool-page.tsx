@@ -1,5 +1,5 @@
 import { codeArea } from "@/shared/layout-classes";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Effect } from "effect";
 import { FormField } from "@/shared/components/form-field";
 import { FeedbackAlert } from "@/shared/components/feedback-alert";
@@ -17,23 +17,24 @@ export const text = (locale: Locale, en: string, ja: string) => (locale === "ja"
 export function useOperation(run: OperationRunner) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const execute = <Name extends OperationName>(operation: Name, payload: OperationInput<Name>) =>
-        Effect.gen(function* () {
-            yield* Effect.sync(() => {
+    const execute = useCallback(
+        <Name extends OperationName>(operation: Name, payload: OperationInput<Name>) =>
+            Effect.sync(() => {
                 setBusy(true);
                 setError("");
-            });
-            return yield* run(operation, payload);
-        }).pipe(
-            Effect.catch((reason) =>
-                Effect.sync(() => {
-                    if (reason instanceof OperationCancelledError) return null;
-                    setError(reason instanceof Error ? reason.message : String(reason));
-                    return null;
-                }),
+            }).pipe(
+                Effect.flatMap(() => run(operation, payload)),
+                Effect.catch((reason) =>
+                    Effect.sync(() => {
+                        if (reason instanceof OperationCancelledError) return null;
+                        setError(reason instanceof Error ? reason.message : String(reason));
+                        return null;
+                    }),
+                ),
+                Effect.ensuring(Effect.sync(() => setBusy(false))),
             ),
-            Effect.ensuring(Effect.sync(() => setBusy(false))),
-        );
+        [run],
+    );
     return { busy, error, execute, setError };
 }
 

@@ -85,13 +85,14 @@ export type DatabaseHistoryEntry = {
 };
 
 export type DatabaseConnectionInput =
-    | { historyIndex: number; password: string }
+    | { historyIndex: number; password: string; locale?: "en" | "ja" }
     | {
           type: "sqlite";
           host?: string;
           database?: string;
           username?: string;
           password?: string;
+          locale?: "en" | "ja";
       }
     | {
           type: "mysql" | "postgres";
@@ -213,6 +214,10 @@ export type OperationContracts = {
         };
     };
     renderMarkdown: { input: { markdown: string }; output: { html: string } };
+    exportMarkdownHtml: {
+        input: { markdown: string };
+        output: { fileName: string; bytesWritten: number };
+    };
     generateQr: {
         input: { type: QrCodeType; parameters: Record<string, string> };
         output: { content: string; imageDataUrl: string };
@@ -233,7 +238,10 @@ export type OperationContracts = {
               };
         output: { functions: CommandFunction[] } | { command: string };
     };
-    getSettings: { input: EmptyOperationInput; output: ApplicationSettings };
+    getSettings: {
+        input: EmptyOperationInput;
+        output: ApplicationSettings & { legacySettingsImportFailed?: boolean };
+    };
     saveSettings: { input: ApplicationSettings; output: { saved: true } };
     copyToClipboard: {
         input: { text: string } | { imageDataUrl: string };
@@ -292,7 +300,12 @@ export type OperationContracts = {
     };
     databaseConnect: {
         input: DatabaseConnectionInput;
-        output: { connected: true; displayName: string; tables: string[] };
+        output: {
+            connected: true;
+            displayName: string;
+            tables: string[];
+            sqliteFolderAccessNeedsRenewal?: boolean;
+        };
     };
     databaseDisconnect: { input: EmptyOperationInput; output: { disconnected: true } };
     databaseQuery: {
