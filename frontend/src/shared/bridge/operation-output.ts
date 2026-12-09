@@ -170,13 +170,17 @@ const outputValidators = {
         displayName: string,
         tables: arrayOf(string),
     }),
+    databaseExport: object({ fileName: string }),
     databaseDisconnect: object({ disconnected: literal(true) }),
-    databaseQuery: object({
-        columns: arrayOf(string),
-        rows: arrayOf(arrayOf(union(string, nullValue))),
-        truncated: boolean,
-        affectedRows: number,
-    }),
+    databaseQuery: object(
+        {
+            columns: arrayOf(string),
+            rows: arrayOf(arrayOf(union(string, nullValue))),
+            truncated: boolean,
+            affectedRows: number,
+        },
+        { changed: boolean },
+    ),
     databaseTables: object({ tables: arrayOf(string) }),
     saveLastUsedTool: object({ saved: literal(true) }),
 } satisfies Record<OperationName, Validator>;

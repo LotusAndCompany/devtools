@@ -6,9 +6,21 @@ import { AppShell } from "./app-shell";
 import { ToolStage } from "./tool-stage";
 import { pageForToolId, tools, type PageId } from "./tool-registry";
 import { useDroppedImage, useNativeBridge } from "./use-native-bridge";
-import { openExternalUrl, setNativeTheme, showMainWindow } from "@/platform/tauri/bridge";
+import {
+    openExternalUrl as openNativeUrl,
+    setNativeTheme,
+    showMainWindow,
+} from "@/platform/tauri/bridge";
 import type { ApplicationSettings } from "@/shared/bridge/types";
 import type { Locale } from "@/shared/types";
+
+const browser = import.meta.env.MODE === "web";
+const openExternalUrl = browser
+    ? (url: string) => {
+          window.open(url, "_blank", "noopener,noreferrer");
+          return Promise.resolve();
+      }
+    : openNativeUrl;
 
 function App() {
     const [locale, setLocale] = useState<Locale>(
@@ -90,6 +102,7 @@ function App() {
         return () => preference.removeEventListener("change", apply);
     }, [theme]);
     useEffect(() => {
+        if (browser) return;
         if (startupReady) {
             const update = mainWindowShown.current
                 ? setNativeTheme(theme)

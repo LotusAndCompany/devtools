@@ -13,7 +13,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/shared/components/ui/table";
-import { runUiEffect } from "@/shared/effect";
+import { forkUiEffect } from "@/shared/effect";
 import type { OperationOutput } from "@/shared/bridge/types";
 import { Area, Heading, OutputMessage, text, useOperation } from "@/shared/tool-page";
 import type { ToolPageProps } from "@/shared/types";
@@ -32,8 +32,9 @@ export function DiffPage({ locale, run }: ToolPageProps) {
     const [rows, setRows] = useState<OperationOutput<"compareText">["rows"]>([]);
     const [mode, setMode] = useState("inline");
     useEffect(() => {
+        let interrupt: (() => void) | undefined;
         const timer = window.setTimeout(() => {
-            runUiEffect(
+            interrupt = forkUiEffect(
                 run("compareText", { left, right }).pipe(
                     Effect.tap((result) =>
                         Effect.sync(() => {
@@ -49,7 +50,10 @@ export function DiffPage({ locale, run }: ToolPageProps) {
                 ),
             );
         }, 150);
-        return () => window.clearTimeout(timer);
+        return () => {
+            window.clearTimeout(timer);
+            interrupt?.();
+        };
     }, [left, right, run, setError]);
     return (
         <div className={toolPage}>

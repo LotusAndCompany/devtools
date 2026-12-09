@@ -1,11 +1,11 @@
 # Third-party notices
 
-These notices cover the 365 Rust normal dependencies selected for `aarch64-apple-darwin` and the 21-package production frontend dependency closure at the locked versions recorded below. The Rust list excludes build-only, development-only, and unselected lockfile packages.
+These notices list the locked versions of the 365 Rust dependencies in the normal dependency graph for `aarch64-apple-darwin` and the 21 packages required by the macOS frontend, including its transitive dependencies. The Rust list excludes build-only dependencies, development-only dependencies, and lockfile entries outside that selection. A separate section lists additional dependencies for the web build.
 
 `license` values are transcribed from package metadata. Package license and notice texts are included after line-ending and trailing-whitespace normalization; only byte-identical normalized texts are deduplicated. For Rust crates whose published archives omitted a license file, exact upstream license files at the crate source commit are included where available. The declared SPDX license text is included for `plist` and `selectors`, whose source repositories and published archives did not provide license text files. The SPDX license expression remains visible in the package index.
 
-- `src-tauri/Cargo.lock` SHA-256: `06e4119080d9076ed9d8468a81e893271970b93659b2262f4a4c2755a4f31aa9`
-- `frontend/bun.lock` SHA-256: `eae0f6e21317e407947a7f5a6d80e3af1e5f3fa65fc05bfb1dd584f0fdb8a587`
+- `src-tauri/Cargo.lock` SHA-256: `7b95066fe87a70331823e539850e1eac0b2cd0ae3307e3e52d1edbe3b704db6a`
+- `frontend/bun.lock` SHA-256: `c0de42e08e8976ef10e4e3e8d65134e855e39b3ee8f0eb13ed4dbf5638c42481`
 - Canonical SPDX license text source: [SPDX License List data](https://github.com/spdx/license-list-data/tree/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text).
 
 **Upstream note:** the `objc2` `LICENSE.md` says these bindings are derived from Apple SDKs and that redistribution implications are unclear. That note is reproduced below for transparency.
@@ -402,6 +402,17 @@ Source archives are linked for each MPL-2.0 package so recipients can obtain the
 | Frontend | `reselect` | 5.3.0 | `MIT` | [L259](#l259) LICENSE | npm package files |
 | Frontend | `scheduler` | 0.28.0 | `MIT` | [L245](#l245) LICENSE | npm package files |
 | Frontend | `use-sync-external-store` | 1.7.0 | `MIT` | [L245](#l245) LICENSE | npm package files |
+
+## Additional web build dependencies
+
+| Ecosystem | Package | Version | Declared license | Text sections / files |
+|---|---|---:|---|---|
+| Rust | `bumpalo` | 3.20.3 | `MIT OR Apache-2.0` | [L287](#l287) LICENSE-MIT; [L134](#l134) LICENSE-APACHE |
+| Rust | `js-sys` | 0.3.107 | `MIT OR Apache-2.0` | [L072](#l072) LICENSE-MIT; [L134](#l134) LICENSE-APACHE |
+| Rust | `wasm-bindgen` | 0.2.130 | `MIT OR Apache-2.0` | [L072](#l072) LICENSE-MIT; [L134](#l134) LICENSE-APACHE |
+| Rust | `wasm-bindgen-shared` | 0.2.130 | `MIT OR Apache-2.0` | [L072](#l072) LICENSE-MIT; [L134](#l134) LICENSE-APACHE |
+| Frontend | `fflate` | 0.8.2 | `MIT` | [L288](#l288) LICENSE |
+| Frontend | `sql.js` | 1.17.0 | `MIT` | [L289](#l289) LICENSE |
 
 ## Metadata-only license sources
 
@@ -19000,4 +19011,109 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### L287
+
+```text
+Copyright (c) 2019 Nick Fitzgerald
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+### L288
+
+```text
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### L289
+
+```text
+MIT license
+===========
+
+Copyright (c) 2017 sql.js authors (see AUTHORS)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+# Some portions of the Makefile taken from:
+Copyright 2017 Ryusei Yamaguchi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```

@@ -13,6 +13,7 @@ import type { DatabaseHistoryEntry, DatabaseQueryTab } from "./types";
 
 export function DatabasePage({ locale, run, active, databaseNavigationVersion }: ToolPageProps) {
     const { busy, error, execute, setError } = useOperation(run);
+    const browser = import.meta.env.MODE === "web";
     const [type, setType] = useState<DatabaseDriver>("sqlite");
     const [connectedType, setConnectedType] = useState<DatabaseDriver>("sqlite");
     const [host, setHost] = useState("localhost");
@@ -21,6 +22,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
     const [password, setPassword] = useState("");
     const [history, setHistory] = useState<DatabaseHistoryEntry[]>([]);
     const [selectedFileName, setSelectedFileName] = useState("");
+    const [dirty, setDirty] = useState(false);
     const [connected, setConnected] = useState(false);
     const [displayName, setDisplayName] = useState("");
     const [tables, setTables] = useState<string[]>([]);
@@ -71,6 +73,14 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 Effect.sync(() => {
                     setHistory(result.history);
                     setSelectedFileName(result.selectedFileName);
+                    if (browser) {
+                        setConnected(result.connected);
+                        if (!result.connected) {
+                            setDisplayName("");
+                            setDirty(false);
+                            setTables([]);
+                        }
+                    }
                     if (result.connected) {
                         setConnected(true);
                         if (result.connectedType) {
@@ -129,8 +139,28 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 }),
             ),
         );
+    useEffect(() => {
+        if (!browser || !dirty) return;
+        const confirmUnload = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = "";
+        };
+        window.addEventListener("beforeunload", confirmUnload);
+        return () => window.removeEventListener("beforeunload", confirmUnload);
+    }, [browser, dirty]);
+    const allowDiscard = () =>
+        !browser ||
+        !dirty ||
+        window.confirm(
+            text(
+                locale,
+                "Discard the changes that have not been exported?",
+                "まだ書き出していない変更を破棄しますか？",
+            ),
+        );
     const connect = (historyIndex?: number) =>
         Effect.gen(function* () {
+            if (!allowDiscard()) return;
             const connectionType =
                 historyIndex === undefined
                     ? type
@@ -143,6 +173,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             if (!result) return;
             yield* Effect.sync(() => {
                 setConnected(true);
+                setDirty(false);
                 setType(connectionType);
                 setConnectedType(connectionType);
                 setDisplayName(
@@ -158,19 +189,25 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             yield* refreshHistory();
         });
     const query = () =>
-        execute("databaseQuery", { sql: activeQuery.sql }).pipe(
-            Effect.tap((result) =>
-                Effect.sync(() => {
-                    if (!result) return;
-                    updateActiveQuery((current) => ({
-                        ...current,
-                        columns: result.columns,
-                        rows: result.rows,
-                        truncated: result.truncated,
-                    }));
-                }),
-            ),
-        );
+        Effect.gen(function* () {
+            const result = yield* execute("databaseQuery", { sql: activeQuery.sql });
+            if (!result) {
+                if (browser) {
+                    yield* Effect.sync(() => setDirty(true));
+                    yield* refreshHistory();
+                }
+                return;
+            }
+            yield* Effect.sync(() => {
+                if (result.changed) setDirty(true);
+                updateActiveQuery((current) => ({
+                    ...current,
+                    columns: result.columns,
+                    rows: result.rows,
+                    truncated: result.truncated,
+                }));
+            });
+        });
     const loadTables = () =>
         execute("databaseTables", {}).pipe(
             Effect.tap((result) =>
@@ -180,19 +217,38 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             ),
         );
     const disconnect = () =>
-        execute("databaseDisconnect", {}).pipe(
-            Effect.tap(() =>
+        Effect.gen(function* () {
+            if (!allowDiscard()) return;
+            const result = yield* execute("databaseDisconnect", {});
+            if (!result) return;
+            yield* Effect.sync(() => {
+                setConnected(false);
+                setDirty(false);
+                setDisplayName("");
+                setTables([]);
+                setSelectedFileName("");
+            });
+        });
+    const exportCopy = () =>
+        execute("databaseExport", {}).pipe(
+            Effect.tap((result) =>
                 Effect.sync(() => {
-                    setConnected(false);
-                    setDisplayName("");
-                    setTables([]);
-                    setSelectedFileName("");
+                    if (result) setDirty(false);
                 }),
             ),
         );
     return (
         <div className={toolPage}>
             <Heading title={text(locale, "Database", "データベース")} />
+            {browser && (
+                <p className="mb-(--space-12) text-muted-foreground">
+                    {text(
+                        locale,
+                        "Web supports local SQLite. Changes stay in memory until you export a copy. Use Petal for macOS for MySQL or PostgreSQL.",
+                        "Web 版はローカルの SQLite に対応しています。変更を残すにはコピーを書き出してください。MySQL・PostgreSQL は macOS 版で利用できます。",
+                    )}
+                </p>
+            )}
             <div className="flex items-center gap-(--space-8) min-h-[42px] mb-(--space-12) [&_.connection-name]:flex-1 [&_.connection-name]:overflow-hidden [&_.connection-name]:text-muted-foreground [&_.connection-name]:text-(length:--font-size-caption) [&_.connection-name]:text-ellipsis [&_.connection-name]:whitespace-nowrap">
                 {connected && <span className="connection-name">{displayName}</span>}
                 {connected && (
@@ -223,6 +279,16 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                 >
                     {text(locale, "Connection settings", "接続設定")}
                 </Button>
+                {browser && connected && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => runUiEffect(exportCopy())}
+                    >
+                        {text(locale, "Export SQLite copy", "SQLite のコピーを書き出す")}
+                    </Button>
+                )}
                 <Button size="sm" onClick={addQueryTab}>
                     {text(locale, "New SQL", "SQLを追加")}
                 </Button>
@@ -257,6 +323,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             </div>
             <DatabaseConnectionDialog
                 locale={locale}
+                sqliteOnly={browser}
                 open={connectionDialogOpen}
                 history={history}
                 busy={busy}

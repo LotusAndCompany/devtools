@@ -28,6 +28,7 @@ import type { DatabaseHistoryEntry } from "./types";
 
 interface DatabaseConnectionDialogProps {
     locale: Locale;
+    sqliteOnly?: boolean;
     open: boolean;
     history: DatabaseHistoryEntry[];
     busy: boolean;
@@ -52,6 +53,7 @@ interface DatabaseConnectionDialogProps {
 
 export function DatabaseConnectionDialog({
     locale,
+    sqliteOnly,
     open,
     history,
     busy,
@@ -186,8 +188,12 @@ export function DatabaseConnectionDialog({
                                 onValueChange={onTypeChange}
                                 options={[
                                     { value: "sqlite", label: "SQLite" },
-                                    { value: "mysql", label: "MySQL" },
-                                    { value: "postgres", label: "PostgreSQL" },
+                                    ...(sqliteOnly
+                                        ? []
+                                        : [
+                                              { value: "mysql", label: "MySQL" } as const,
+                                              { value: "postgres", label: "PostgreSQL" } as const,
+                                          ]),
                                 ]}
                             />
                         </FormField>

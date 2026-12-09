@@ -32,6 +32,31 @@ or the Mac App Store, use the shared Xcode Archive scheme and upload it through
 App Store Connect as described in [macos/README.md](macos/README.md). The local
 bundle build does not upload or publish an app.
 
+## Browser build
+
+From the repository root, add the Rust Wasm target and install the version
+of the `wasm-bindgen` CLI pinned in `src-tauri/Cargo.lock`.
+
+~~~bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --locked --version 0.2.130
+cd frontend
+bun install --frozen-lockfile
+bun run wasm:build
+bun run wasm:preview
+~~~
+
+Open the local URL Vite prints. The build writes static files to `frontend/dist-web/`.
+For development, run `bun run wasm:dev`. Rerun it after changing the Rust code.
+
+Use the browser's file picker to open files and downloads to save them.
+The Database tool opens local SQLite files up to 64 MiB. SQL edits stay in
+browser memory. To keep your changes, export a copy of the database.
+For a database that uses WAL, open a self-contained SQLite file after checkpointing.
+
+MySQL and PostgreSQL connections require the macOS app.
+To send HTTP requests from the browser app, the destination must allow CORS.
+
 ## Tests and checks
 
 From the repository root:

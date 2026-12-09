@@ -4,10 +4,16 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 mod tools;
 
+#[cfg(target_arch = "wasm32")]
+mod web;
+
 pub use tools::{
     command_data, convert_data, edit_image, evaluate_regex, generate_qr, image_preview_data_url,
-    load_image, render_markdown, save_image_bytes, split_image,
+    render_markdown, save_image_bytes,
 };
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use tools::{load_image, split_image};
 
 pub const MAX_OUTPUT_BYTES: usize = 4 * 1024 * 1024;
 
@@ -108,6 +114,7 @@ pub fn timestamp_result(value: &str, source: &str) -> Result<Value, Failure> {
     }))
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn local_datetime_to_utc(local: &chrono::NaiveDateTime) -> Option<chrono::DateTime<chrono::Utc>> {
     use chrono::{Duration, Local, LocalResult, Offset, TimeZone};
 
@@ -143,6 +150,16 @@ fn local_datetime_to_utc(local: &chrono::NaiveDateTime) -> Option<chrono::DateTi
             None
         }
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn local_datetime_to_utc(local: &chrono::NaiveDateTime) -> Option<chrono::DateTime<chrono::Utc>> {
+    // Date resolves overlaps to the earlier instant and advances nonexistent times by the gap.
+    let iso = local.format("%Y-%m-%dT%H:%M:%S%.3f").to_string();
+    let millis = js_sys::Date::new(&wasm_bindgen::JsValue::from_str(&iso)).get_time();
+    millis
+        .is_finite()
+        .then(|| chrono::DateTime::from_timestamp_millis(millis as i64))?
 }
 
 pub fn split_diff_lines(text: &str) -> Vec<String> {
@@ -229,6 +246,7 @@ pub fn compare_text(left: &str, right: &str, cancelled: &AtomicBool) -> Result<V
     Ok(json!({"rows":rows}))
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub async fn send_http_request(
     payload: &Value,
     cancelled: &AtomicBool,
@@ -401,6 +419,7 @@ pub async fn send_http_request(
     }))
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn percent_encode_query_component(value: &str) -> String {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     let mut encoded = String::with_capacity(value.len());
@@ -416,12 +435,14 @@ fn percent_encode_query_component(value: &str) -> String {
     encoded
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub async fn wait_for_cancellation(cancelled: &AtomicBool) {
     while !cancelled.load(Ordering::Relaxed) {
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn http_status_error_code(status: u16) -> i32 {
     match status {
         100..=399 => 0,

@@ -113,7 +113,9 @@ export function ImageSplitControls({
                     </FieldLabel>
                 </Field>
                 <Button variant="outline" onClick={onSplit} disabled={busy || !hasImage}>
-                    {text(locale, "Choose folder and split", "保存先を選んで分割")}
+                    {import.meta.env.MODE === "web" && !("showDirectoryPicker" in window)
+                        ? text(locale, "Split and download ZIP", "分割してZIPをダウンロード")
+                        : text(locale, "Choose folder and split", "保存先を選んで分割")}
                 </Button>
             </CardContent>
         </Card>

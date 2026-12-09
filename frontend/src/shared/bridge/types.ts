@@ -141,6 +141,8 @@ export type ImageSplitInput =
           ignoreRemainders: boolean;
       };
 
+export type ImageSaveFormat = "png" | "jpeg" | "webp" | "gif" | "bmp";
+
 export type ImagePreviewResult = {
     imageDataUrl: string;
     width: number;
@@ -271,10 +273,13 @@ export type OperationContracts = {
         };
         output: HttpResponse;
     };
-    imageOpen: { input: EmptyOperationInput; output: ImagePreviewResult & { fileName: string } };
+    imageOpen: { input: { file?: File }; output: ImagePreviewResult & { fileName: string } };
     imageEdit: { input: ImageEditInput; output: ImagePreviewResult };
     imageReset: { input: EmptyOperationInput; output: ImagePreviewResult };
-    imageSave: { input: EmptyOperationInput; output: { fileName: string } };
+    imageSave: {
+        input: { format?: ImageSaveFormat; suggestedName?: string };
+        output: { fileName: string };
+    };
     imageSplit: { input: ImageSplitInput; output: { saved: true } };
     imageTakeDropped: { input: EmptyOperationInput; output: ImageTakeDroppedResult };
     databaseHistory: {
@@ -302,15 +307,21 @@ export type OperationContracts = {
             rows: Array<Array<string | null>>;
             truncated: boolean;
             affectedRows: number;
+            changed?: boolean;
         };
     };
     databaseTables: { input: EmptyOperationInput; output: { tables: string[] } };
     saveLastUsedTool: { input: { toolId: number }; output: { saved: true } };
 };
 
-export type OperationName = keyof OperationContracts;
-export type OperationInput<Name extends OperationName> = OperationContracts[Name]["input"];
-export type OperationOutput<Name extends OperationName> = OperationContracts[Name]["output"];
+type BrowserOperationContracts = {
+    databaseExport: { input: EmptyOperationInput; output: { fileName: string } };
+};
+
+type AppOperationContracts = OperationContracts & BrowserOperationContracts;
+export type OperationName = keyof AppOperationContracts;
+export type OperationInput<Name extends OperationName> = AppOperationContracts[Name]["input"];
+export type OperationOutput<Name extends OperationName> = AppOperationContracts[Name]["output"];
 
 export type BridgeError = { code: string; message: string };
 

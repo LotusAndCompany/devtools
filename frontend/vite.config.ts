@@ -1,4 +1,4 @@
-import { createReadStream } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
@@ -51,17 +51,41 @@ const tauriDevelopmentCsp = [
     "frame-src 'self'",
 ].join("; ");
 
+function browserCsp(development: boolean) {
+    return [
+        "default-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        `script-src 'self' 'wasm-unsafe-eval'${development ? " 'unsafe-inline'" : ""}`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' blob: data:",
+        "font-src 'self' data:",
+        `connect-src 'self' https: http:${development ? " ws://127.0.0.1:5173" : ""}`,
+        "worker-src 'self'",
+        "object-src 'none'",
+        "frame-src 'self'",
+    ].join("; ");
+}
+
 const tauriModes = new Set(["tauri-dev", "tauri-build"]);
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command, isPreview }) => {
     const isTauri = tauriModes.has(mode);
-    const csp = mode === "development" ? developmentCsp : productionCsp;
+    const isWeb = mode === "web";
+    const csp = isWeb
+        ? browserCsp(command === "serve" && !isPreview)
+        : mode === "development"
+          ? developmentCsp
+          : productionCsp;
+    const { version } = JSON.parse(readFileSync(path.join(frontendRoot, "package.json"), "utf8"));
     const cspHeader = `${csp}; frame-ancestors 'none'`;
     const tauriCspHeader = `${tauriDevelopmentCsp}; frame-ancestors 'none'`;
 
     return {
         root: frontendRoot,
         base: "./",
+        define: { "import.meta.env.PETAL_WEB_VERSION": JSON.stringify(version) },
+        ...(isWeb ? { publicDir: path.resolve(frontendRoot, ".cache/petal-wasm") } : {}),
         plugins: [
             react(),
             tailwindcss(),
@@ -108,6 +132,7 @@ export default defineConfig(({ mode }) => {
                         : html.replace("__CONTENT_SECURITY_POLICY__", csp);
                 },
                 generateBundle(_options, bundle) {
+                    if (isWeb) return;
                     const index = bundle["index.html"];
                     if (!index || index.type !== "asset") {
                         throw new Error(
@@ -143,21 +168,25 @@ export default defineConfig(({ mode }) => {
                 origin: "http://127.0.0.1:5173",
             },
         },
-        build: {
-            outDir: path.resolve(frontendRoot, "dist"),
-            emptyOutDir: true,
-            // Keep the stylesheet as an asset for the standalone IIFE build.
-            cssCodeSplit: false,
-            rollupOptions: {
-                output: {
-                    entryFileNames: "assets/app.js",
-                    chunkFileNames: "assets/[name].js",
-                    assetFileNames: "assets/[name][extname]",
-                    format: "iife",
-                },
-            },
-            assetsInlineLimit: 20_000,
-        },
+        build: isWeb
+            ? {
+                  outDir: path.resolve(frontendRoot, "dist-web"),
+              }
+            : {
+                  outDir: path.resolve(frontendRoot, "dist"),
+                  emptyOutDir: true,
+                  // Keep the stylesheet as an asset for the standalone IIFE build.
+                  cssCodeSplit: false,
+                  rollupOptions: {
+                      output: {
+                          entryFileNames: "assets/app.js",
+                          chunkFileNames: "assets/[name].js",
+                          assetFileNames: "assets/[name][extname]",
+                          format: "iife",
+                      },
+                  },
+                  assetsInlineLimit: 20_000,
+              },
         test: {
             environment: "happy-dom",
             setupFiles: ["./src/test/setup.ts"],
