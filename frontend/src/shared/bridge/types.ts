@@ -85,13 +85,14 @@ export type DatabaseHistoryEntry = {
 };
 
 export type DatabaseConnectionInput =
-    | { historyIndex: number; password: string }
+    | { historyIndex: number; password: string; locale?: "en" | "ja" }
     | {
           type: "sqlite";
           host?: string;
           database?: string;
           username?: string;
           password?: string;
+          locale?: "en" | "ja";
       }
     | {
           type: "mysql" | "postgres";

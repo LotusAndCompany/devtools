@@ -1,10 +1,15 @@
 import { toolPage } from "@/shared/layout-classes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Effect } from "effect";
 import { FeedbackAlert } from "@/shared/components/feedback-alert";
 import { Button } from "@/shared/components/ui/button";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
-import type { DatabaseConnectionInput, DatabaseDriver } from "@/shared/bridge/types";
+import {
+    NativeOperationError,
+    type DatabaseConnectionInput,
+    type DatabaseDriver,
+    type OperationRunner,
+} from "@/shared/bridge/types";
 import { Heading, OutputMessage, text, useOperation } from "@/shared/tool-page";
 import type { ToolPageProps } from "@/shared/types";
 import { DatabaseConnectionDialog } from "./connection-dialog";
@@ -13,7 +18,23 @@ import { TableBrowser } from "./table-browser";
 import type { DatabaseHistoryEntry, DatabaseQueryTab } from "./types";
 
 export function DatabasePage({ locale, run, active, databaseNavigationVersion }: ToolPageProps) {
-    const { busy, error, execute, setError } = useOperation(run);
+    const runWithLocalizedErrors = useCallback<OperationRunner>(
+        (operation, payload) =>
+            run(operation, payload).pipe(
+                Effect.mapError((error) => {
+                    if (!(error instanceof NativeOperationError)) return error;
+                    const japanese = sqliteAccessErrors.get(error.code);
+                    return japanese
+                        ? new NativeOperationError(
+                              text(locale, error.message, japanese),
+                              error.code,
+                          )
+                        : error;
+                }),
+            ),
+        [locale, run],
+    );
+    const { busy, error, execute, setError } = useOperation(runWithLocalizedErrors);
     const [type, setType] = useState<DatabaseDriver>("sqlite");
     const [connectedType, setConnectedType] = useState<DatabaseDriver>("sqlite");
     const [host, setHost] = useState("localhost");
@@ -103,7 +124,10 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             });
             if (selected && !result.connected) {
                 yield* Effect.sync(() => setType("sqlite"));
-                const connectedResult = yield* execute("databaseConnect", { type: "sqlite" });
+                const connectedResult = yield* execute("databaseConnect", {
+                    type: "sqlite",
+                    locale,
+                });
                 if (mounted && connectedResult) {
                     yield* Effect.sync(() => {
                         setConnected(true);
@@ -123,7 +147,7 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
             interrupt();
         };
         // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A new file drop refreshes the selection even when the tool is already active.
-    }, [active, databaseNavigationVersion, execute, run]);
+    }, [active, databaseNavigationVersion, execute, locale, run]);
     const selectFile = () =>
         execute("databaseSelectFile", {}).pipe(
             Effect.tap((result) =>
@@ -142,9 +166,9 @@ export function DatabasePage({ locale, run, active, databaseNavigationVersion }:
                     : (history.find((item) => item.index === historyIndex)?.type ?? type);
             const payload: DatabaseConnectionInput =
                 historyIndex !== undefined
-                    ? { historyIndex, password }
+                    ? { historyIndex, password, ...(connectionType === "sqlite" ? { locale } : {}) }
                     : type === "sqlite"
-                      ? { type }
+                      ? { type, locale }
                       : { type, host, database, username, password };
             const result = yield* execute("databaseConnect", payload);
             if (!result) return;
@@ -314,3 +338,13 @@ function quoteIdentifier(identifier: string, driver: DatabaseDriver) {
     const quote = driver === "mysql" ? "`" : '"';
     return `${quote}${identifier.replaceAll(quote, quote + quote)}${quote}`;
 }
+
+const sqliteAccessErrors = new Map([
+    ["SQLITE_INVALID_PATH", "SQLiteデータベースのパスが無効です。"],
+    ["SQLITE_FOLDER_PICKER_FAILED", "SQLiteフォルダの選択ダイアログを開けませんでした。"],
+    ["SQLITE_FOLDER_MISMATCH", "SQLiteデータベース本体が入っているフォルダを選択してください。"],
+    [
+        "SQLITE_FILE_UNAVAILABLE",
+        "選択したフォルダ内のSQLiteファイルにアクセスできません。データベースファイルを選び直してください。",
+    ],
+]);

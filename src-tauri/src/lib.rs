@@ -712,6 +712,12 @@ fn validate_payload(operation: &str, payload: &Value) -> Result<(), Failure> {
             }
         }
         "databaseConnect" => {
+            if object
+                .get("locale")
+                .is_some_and(|value| !matches!(value.as_str(), Some("en" | "ja")))
+            {
+                return Err(Failure::new("INVALID_INPUT", "Unsupported locale."));
+            }
             if let Some(index) = object.get("historyIndex") {
                 if index.as_u64().is_none() || text("password")?.len() > MAX_VALUE_BYTES {
                     return Err(Failure::new(
@@ -1252,10 +1258,16 @@ fn read_database_history(path: &Path) -> Result<Vec<StoredDatabaseConnection>, F
         .collect())
 }
 
-fn save_database_history(path: &Path, entry: StoredDatabaseConnection) -> Result<(), Failure> {
+fn save_database_history(
+    path: &Path,
+    entry: StoredDatabaseConnection,
+    requested_database: &str,
+) -> Result<(), Failure> {
     let mut history = read_database_history(path)?;
     history.retain(|item| {
-        !(item.driver == entry.driver && item.host == entry.host && item.database == entry.database)
+        !(item.driver == entry.driver
+            && item.host == entry.host
+            && (item.database == entry.database || item.database == requested_database))
     });
     history.insert(0, entry);
     history.truncate(10);
@@ -1695,28 +1707,42 @@ async fn database_operation(
                 }
             };
             #[cfg(target_os = "macos")]
-            let (sqlite_access, sqlite_folder_bookmark) = if let Some(path) = selected_file.clone()
+            let (selected_file, sqlite_access, sqlite_folder_bookmark) = if let Some(path) =
+                selected_file
             {
-                let bookmark = history
-                    .iter()
-                    .find(|entry| entry.driver == "sqlite" && entry.database == database)
-                    .and_then(|entry| entry.sqlite_folder_bookmark.clone());
                 let app = app.clone();
-                tauri::async_runtime::spawn_blocking(move || {
-                    sqlite_access::authorize(&app, &path, bookmark.as_deref())
-                })
-                .await
-                .map_err(|error| Failure::new("INTERNAL_ERROR", error.to_string()))??
+                let japanese = request.payload["locale"].as_str() == Some("ja");
+                let (resolved, access, bookmark) =
+                    tauri::async_runtime::spawn_blocking(move || {
+                        let candidate = sqlite_access::database_candidate(&path);
+                        let bookmark = history
+                            .iter()
+                            .filter(|entry| {
+                                let stored = Path::new(&entry.database);
+                                entry.driver == "sqlite" && (stored == candidate || stored == path)
+                            })
+                            .find_map(|entry| entry.sqlite_folder_bookmark.as_deref());
+                        sqlite_access::authorize(&app, &candidate, bookmark, japanese)
+                    })
+                    .await
+                    .map_err(|error| Failure::new("INTERNAL_ERROR", error.to_string()))??;
+                (Some(resolved), Some(access), bookmark)
             } else {
-                (None, None)
+                (None, None, None)
             };
             #[cfg(not(target_os = "macos"))]
             let sqlite_folder_bookmark = None;
             if cancelled.load(Ordering::Relaxed) {
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
+            let connection_database = match selected_file.as_deref() {
+                Some(path) => path.to_str().ok_or_else(|| {
+                    Failure::new("SQLITE_INVALID_PATH", "SQLite database path is invalid.")
+                })?,
+                None => &database,
+            };
             let display_name = if driver == "sqlite" {
-                let name = Path::new(&database)
+                let name = Path::new(connection_database)
                     .file_name()
                     .and_then(|name| name.to_str())
                     .unwrap_or_default();
@@ -1736,7 +1762,8 @@ async fn database_operation(
             let credentials =
                 (driver != "sqlite").then_some((username.as_str(), password.as_str()));
             let pool =
-                open_database_pool(&driver, &host, &database, credentials, cancelled).await?;
+                open_database_pool(&driver, &host, connection_database, credentials, cancelled)
+                    .await?;
             emit(
                 app,
                 json!({"type":"progress", "requestId":request.request_id, "percent":75, "message":"Reading database tables"}),
@@ -1757,12 +1784,12 @@ async fn database_operation(
             let history_entry = StoredDatabaseConnection {
                 driver: driver.clone(),
                 host: host.clone(),
-                database: database.clone(),
+                database: connection_database.to_owned(),
                 username: username.clone(),
                 display_name: display_name.clone(),
                 sqlite_folder_bookmark,
             };
-            if let Err(error) = save_database_history(&history_path, history_entry) {
+            if let Err(error) = save_database_history(&history_path, history_entry, &database) {
                 if cfg!(target_os = "macos") && driver == "sqlite" {
                     sqlite_folder_access_needs_renewal = true;
                 } else {
@@ -3159,8 +3186,10 @@ mod tests {
         assert!(history[0].sqlite_folder_bookmark.is_none());
         let mut upgraded = history[0].clone();
         upgraded.sqlite_folder_bookmark = Some("dGVzdA==".to_owned());
-        save_database_history(&path, upgraded).unwrap();
+        upgraded.database = "/data/sample.db".to_owned();
+        save_database_history(&path, upgraded, "sample.db").unwrap();
         let history = read_database_history(&path).unwrap();
+        assert_eq!(history[0].database, "/data/sample.db");
         assert_eq!(
             history[0].sqlite_folder_bookmark.as_deref(),
             Some("dGVzdA==")

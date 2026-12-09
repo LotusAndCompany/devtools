@@ -133,7 +133,7 @@ describe("DatabasePage", () => {
         await screen.findByText("chosen.sqlite");
         fireEvent.click(screen.getByRole("button", { name: "Connect" }));
 
-        await waitFor(() => expect(connections).toEqual([{ type: "sqlite" }]));
+        await waitFor(() => expect(connections).toEqual([{ type: "sqlite", locale: "en" }]));
     });
 
     it.each([false, true])(
@@ -151,10 +151,17 @@ describe("DatabasePage", () => {
             const reason = "Select the folder containing the SQLite database.";
             const run: OperationRunner = (operation, input) =>
                 operation === "databaseConnect"
-                    ? Effect.fail(new NativeOperationError(reason, "PERMISSION_DENIED"))
+                    ? Effect.fail(new NativeOperationError(reason, "SQLITE_FOLDER_MISMATCH"))
                     : runner(operation, input);
 
-            render(<DatabasePage locale="en" run={run} active databaseNavigationVersion={1} />);
+            render(
+                <DatabasePage
+                    locale={automatic ? "ja" : "en"}
+                    run={run}
+                    active
+                    databaseNavigationVersion={1}
+                />,
+            );
             if (!automatic) {
                 fireEvent.click(screen.getByRole("button", { name: "Connection settings" }));
                 fireEvent.click(screen.getByRole("button", { name: "Choose SQLite file" }));
@@ -162,7 +169,10 @@ describe("DatabasePage", () => {
                 fireEvent.click(screen.getByRole("button", { name: "Connect" }));
             }
             const feedback = automatic ? screen : within(screen.getByRole("dialog"));
-            expect(await feedback.findByText(reason)).toBeTruthy();
+            const expected = automatic
+                ? "SQLiteデータベース本体が入っているフォルダを選択してください。"
+                : reason;
+            expect(await feedback.findByText(expected)).toBeTruthy();
         },
     );
 
