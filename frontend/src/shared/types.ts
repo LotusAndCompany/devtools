@@ -13,7 +13,8 @@ export type ToolId =
     | "markdown"
     | "timestamp"
     | "regex"
-    | "diff";
+    | "diff"
+    | "jwt";
 
 export type DroppedImage = {
     id: string;

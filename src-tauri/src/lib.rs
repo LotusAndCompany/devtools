@@ -1,7 +1,7 @@
 use base64::Engine;
 use file_dialog::FileDialog;
 use petal_core::{
-    compare_text, format_json, send_http_request, split_diff_lines, timestamp_result,
+    compare_text, decode_jwt, format_json, send_http_request, split_diff_lines, timestamp_result,
     wait_for_cancellation, Failure, MAX_OUTPUT_BYTES,
 };
 use plist::Value as PlistValue;
@@ -36,6 +36,7 @@ const SUPPORTED_OPERATIONS: &[&str] = &[
     "formatJson",
     "convertTimestamp",
     "compareText",
+    "decodeJwt",
     "convertData",
     "renderMarkdown",
     "exportMarkdownHtml",
@@ -336,6 +337,14 @@ fn validate_payload(operation: &str, payload: &Value) -> Result<(), Failure> {
                 return Err(Failure::new(
                     "SIZE_LIMIT_EXCEEDED",
                     "Diff is limited to 2,000 lines per side.",
+                ));
+            }
+        }
+        "decodeJwt" => {
+            if text("token")?.len() > MAX_VALUE_BYTES {
+                return Err(Failure::new(
+                    "SIZE_LIMIT_EXCEEDED",
+                    "JWT input is larger than 1 MiB.",
                 ));
             }
         }
@@ -685,7 +694,7 @@ fn validate_payload(operation: &str, payload: &Value) -> Result<(), Failure> {
             if object
                 .get("toolId")
                 .and_then(Value::as_u64)
-                .is_none_or(|value| value == 0 || value > 13)
+                .is_none_or(|value| value == 0 || value > 14)
             {
                 return Err(Failure::new(
                     "INVALID_INPUT",
@@ -2224,6 +2233,7 @@ fn execute_operation(
             }
             result
         }
+        "decodeJwt" => decode_jwt(payload["token"].as_str().expect("validated token")),
         "convertData" => petal_core::convert_data(&request.payload),
         "renderMarkdown" => {
             petal_core::render_markdown(payload["markdown"].as_str().expect("validated Markdown"))
@@ -3080,6 +3090,28 @@ mod tests {
         }))
         .unwrap_err()
         .contains("UNSUPPORTED_OPERATION"));
+    }
+
+    #[test]
+    fn validates_jwt_input_and_accepts_the_new_tool_id() {
+        assert!(validate_payload("decodeJwt", &json!({"token": "e30.e30.sig"})).is_ok());
+        assert_eq!(
+            validate_payload("decodeJwt", &json!({"token": 1}))
+                .unwrap_err()
+                .code,
+            "INVALID_INPUT"
+        );
+        assert_eq!(
+            validate_payload(
+                "decodeJwt",
+                &json!({"token": "x".repeat(MAX_VALUE_BYTES + 1)})
+            )
+            .unwrap_err()
+            .code,
+            "SIZE_LIMIT_EXCEEDED"
+        );
+        assert!(validate_payload("saveLastUsedTool", &json!({"toolId": 14})).is_ok());
+        assert!(validate_payload("saveLastUsedTool", &json!({"toolId": 15})).is_err());
     }
 
     #[test]

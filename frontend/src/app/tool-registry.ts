@@ -8,6 +8,7 @@ import {
     GitCompareArrows,
     House,
     Image,
+    KeyRound,
     Network,
     QrCode,
     Regex,
@@ -21,6 +22,7 @@ import { DatabasePage } from "@/features/db";
 import { DiffPage } from "@/features/diff";
 import { HttpPage } from "@/features/http";
 import { ImagePage } from "@/features/image";
+import { JwtPage } from "@/features/jwt";
 import { MarkdownPage } from "@/features/markdown";
 import { PhrasePage } from "@/features/phrase";
 import { QrPage } from "@/features/qr";
@@ -155,6 +157,16 @@ export const tools: ToolDefinition[] = [
         detailJa: "2つのテキストを比較",
         icon: GitCompareArrows,
         screen: DiffPage,
+    },
+    {
+        id: "jwt",
+        nativeId: 14,
+        en: "JWT Decoder",
+        ja: "JWTデコーダー",
+        detailEn: "Inspect JSON Web Tokens locally",
+        detailJa: "JSON Web Tokenの中身をローカルで確認",
+        icon: KeyRound,
+        screen: JwtPage,
     },
 ];
 
