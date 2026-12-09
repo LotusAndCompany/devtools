@@ -82,6 +82,7 @@ const outputValidators = {
         ),
     }),
     renderMarkdown: object({ html: string }),
+    exportMarkdownHtml: object({ fileName: string, bytesWritten: number }),
     generateQr: object({ content: string, imageDataUrl: string }),
     saveQrImage: object({ fileName: string }),
     commandData: union(
@@ -100,6 +101,7 @@ const outputValidators = {
         },
         {
             lastUsedTool: number,
+            legacySettingsImportFailed: boolean,
             windowWidth: number,
             windowHeight: number,
             windowX: number,

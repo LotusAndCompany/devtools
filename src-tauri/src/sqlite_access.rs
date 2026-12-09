@@ -1,22 +1,14 @@
-use crate::Failure;
+use crate::{
+    file_dialog::{self, FileAccess, FileDialog},
+    Failure,
+};
 use base64::{engine::general_purpose::STANDARD, Engine};
-use objc2::{rc::Retained, runtime::Bool, MainThreadMarker};
-use objc2_app_kit::{NSModalResponseCancel, NSModalResponseOK, NSOpenPanel};
+use objc2::runtime::Bool;
 use objc2_foundation::{
-    NSData, NSString, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions, NSURL,
+    NSData, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions, NSURL,
 };
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::channel;
 use tauri::AppHandle;
-
-pub(crate) struct FolderAccess(Retained<NSURL>);
-
-impl Drop for FolderAccess {
-    fn drop(&mut self) {
-        // SAFETY: The panel starts access implicitly, and bookmark restoration starts it explicitly.
-        unsafe { self.0.stopAccessingSecurityScopedResource() };
-    }
-}
 
 pub(crate) fn database_candidate(path: &Path) -> PathBuf {
     if !path.is_absolute() {
@@ -32,7 +24,7 @@ pub(crate) fn authorize(
     database: &Path,
     saved_bookmark: Option<&str>,
     japanese: bool,
-) -> Result<(PathBuf, FolderAccess, Option<String>), Failure> {
+) -> Result<(PathBuf, FileAccess, Option<String>), Failure> {
     let parent = database
         .parent()
         .filter(|_| database.is_absolute() && database.file_name().is_some())
@@ -45,55 +37,42 @@ pub(crate) fn authorize(
     }
 
     let access = pick_folder(app, parent.to_owned(), japanese)?;
-    let folder = access.0.to_file_path().ok_or_else(folder_picker_failure)?;
+    let folder = access.path().map_err(|_| folder_picker_failure())?;
     let path = validate_file(database, &folder)?;
-    let bookmark = objc2::rc::autoreleasepool(|_| create_bookmark(&access.0));
+    let bookmark = objc2::rc::autoreleasepool(|_| create_bookmark(access.url()));
     Ok((path, access, bookmark))
 }
 
-fn pick_folder(app: &AppHandle, parent: PathBuf, japanese: bool) -> Result<FolderAccess, Failure> {
-    let (sender, result) = channel();
-    app.run_on_main_thread(move || {
-        let selection = objc2::rc::autoreleasepool(|_| {
-            let main_thread = MainThreadMarker::new().ok_or_else(folder_picker_failure)?;
-            let panel = NSOpenPanel::openPanel(main_thread);
-            panel.setCanChooseFiles(false);
-            panel.setCanChooseDirectories(true);
-            panel.setAllowsMultipleSelection(false);
-            panel.setDirectoryURL(NSURL::from_directory_path(&parent).as_deref());
-            let (title, message, button) = if japanese {
-                (
-                    "SQLiteフォルダへのアクセス",
-                    "SQLiteデータベース本体が入っているフォルダを選択してください。",
-                    "アクセスを許可",
-                )
-            } else {
-                (
-                    "SQLite Folder Access",
-                    "Select the folder containing the SQLite database.",
-                    "Allow Access",
-                )
-            };
-            panel.setTitle(Some(&NSString::from_str(title)));
-            panel.setMessage(Some(&NSString::from_str(message)));
-            panel.setPrompt(Some(&NSString::from_str(button)));
-            let response = panel.runModal();
-            if response == NSModalResponseOK {
-                // Keep the panel's URL. Rebuilding it from its path loses the active scope.
-                panel
-                    .URL()
-                    .map(FolderAccess)
-                    .ok_or_else(folder_picker_failure)
-            } else if response == NSModalResponseCancel {
-                Err(Failure::new("CANCELLED", "Folder selection was cancelled."))
-            } else {
-                Err(folder_picker_failure())
-            }
-        });
-        let _ = sender.send(selection);
+fn pick_folder(app: &AppHandle, parent: PathBuf, japanese: bool) -> Result<FileAccess, Failure> {
+    let (title, message, prompt) = if japanese {
+        (
+            "SQLiteフォルダへのアクセス",
+            "SQLiteデータベース本体が入っているフォルダを選択してください。",
+            "アクセスを許可",
+        )
+    } else {
+        (
+            "SQLite Folder Access",
+            "Select the folder containing the SQLite database.",
+            "Allow Access",
+        )
+    };
+    file_dialog::select(
+        app,
+        FileDialog::Folder {
+            directory: Some(parent),
+            title,
+            message: Some(message),
+            prompt: Some(prompt),
+        },
+    )
+    .map_err(|error| {
+        if error.code == "CANCELLED" {
+            error
+        } else {
+            folder_picker_failure()
+        }
     })
-    .map_err(|_| folder_picker_failure())?;
-    result.recv().map_err(|_| folder_picker_failure())?
 }
 
 fn folder_picker_failure() -> Failure {
@@ -103,7 +82,7 @@ fn folder_picker_failure() -> Failure {
     )
 }
 
-fn restore(parent: &Path, bookmark: &str) -> Option<(FolderAccess, Option<String>)> {
+fn restore(parent: &Path, bookmark: &str) -> Option<(FileAccess, Option<String>)> {
     objc2::rc::autoreleasepool(|_| {
         let bookmark_data = NSData::with_bytes(&STANDARD.decode(bookmark).ok()?);
         let mut stale = Bool::NO;
@@ -118,16 +97,12 @@ fn restore(parent: &Path, bookmark: &str) -> Option<(FolderAccess, Option<String
             )
         }
         .ok()?;
-        // SAFETY: The URL was resolved with security scope, which the guard balances.
-        if !unsafe { url.startAccessingSecurityScopedResource() } {
-            return None;
-        }
-        let access = FolderAccess(url);
-        if !same_folder(parent, &access.0.to_file_path()?) {
+        let access = FileAccess::restore(url)?;
+        if !same_folder(parent, &access.path().ok()?) {
             return None;
         }
         let bookmark = if stale.as_bool() {
-            create_bookmark(&access.0)
+            create_bookmark(access.url())
         } else {
             Some(bookmark.to_owned())
         };

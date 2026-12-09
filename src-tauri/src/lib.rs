@@ -1,4 +1,5 @@
 use base64::Engine;
+use file_dialog::FileDialog;
 use petal_core::{
     compare_text, format_json, send_http_request, split_diff_lines, timestamp_result,
     wait_for_cancellation, Failure, MAX_OUTPUT_BYTES,
@@ -14,10 +15,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Once, TryLockError};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
-use tauri_plugin_dialog::{DialogExt, FilePath};
 
 #[cfg(target_os = "macos")]
 mod app_menu;
+mod file_dialog;
 #[cfg(target_os = "macos")]
 mod sqlite_access;
 
@@ -29,6 +30,7 @@ const MAX_SETTINGS_BYTES: u64 = 64 * 1024;
 const MAX_DATABASE_HISTORY_BYTES: u64 = 1024 * 1024;
 const MAX_LEGACY_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_CLIPBOARD_IMAGE_PIXELS: u64 = 100_000_000;
+const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "bmp", "gif", "webp"];
 const EVENT_NAME: &str = "native-bridge";
 const SUPPORTED_OPERATIONS: &[&str] = &[
     "formatJson",
@@ -36,6 +38,7 @@ const SUPPORTED_OPERATIONS: &[&str] = &[
     "compareText",
     "convertData",
     "renderMarkdown",
+    "exportMarkdownHtml",
     "generateQr",
     "saveQrImage",
     "commandData",
@@ -68,6 +71,7 @@ const SUPPORTED_OPERATIONS: &[&str] = &[
 struct BridgeState {
     operations: Arc<Mutex<HashMap<String, Arc<AtomicBool>>>>,
     settings_lock: Arc<Mutex<()>>,
+    legacy_settings_import_failed: Arc<AtomicBool>,
     database_connection_lock: Arc<tokio::sync::Mutex<()>>,
     image: Arc<Mutex<Option<CurrentImage>>>,
     dropped_image: Arc<Mutex<Option<PathBuf>>>,
@@ -93,7 +97,7 @@ struct DatabaseConnection {
     pool: sqlx::AnyPool,
     driver: String,
     #[cfg(target_os = "macos")]
-    _sqlite_access: Option<Arc<sqlite_access::FolderAccess>>,
+    _sqlite_access: Option<Arc<file_dialog::FileAccess>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -352,7 +356,7 @@ fn validate_payload(operation: &str, payload: &Value) -> Result<(), Failure> {
                 ));
             }
         }
-        "renderMarkdown" => {
+        "renderMarkdown" | "exportMarkdownHtml" => {
             if text("markdown")?.len() > MAX_VALUE_BYTES {
                 return Err(Failure::new(
                     "SIZE_LIMIT_EXCEEDED",
@@ -775,7 +779,6 @@ fn validate_payload(operation: &str, payload: &Value) -> Result<(), Failure> {
 }
 
 fn settings_path(app: &AppHandle) -> Result<PathBuf, Failure> {
-    migrate_legacy_qsettings(app)?;
     app.path()
         .app_config_dir()
         .map(|directory| directory.join("settings.json"))
@@ -783,7 +786,6 @@ fn settings_path(app: &AppHandle) -> Result<PathBuf, Failure> {
 }
 
 fn regex_settings_path(app: &AppHandle) -> Result<PathBuf, Failure> {
-    migrate_legacy_qsettings(app)?;
     app.path()
         .app_config_dir()
         .map(|directory| directory.join("regex-settings.json"))
@@ -896,7 +898,6 @@ fn read_phrase_file(path: &Path) -> Result<Value, Failure> {
 }
 
 fn database_history_path(app: &AppHandle) -> Result<PathBuf, Failure> {
-    migrate_legacy_qsettings(app)?;
     app.path()
         .app_config_dir()
         .map(|directory| directory.join("database-history.json"))
@@ -930,7 +931,7 @@ fn migrate_qsettings_file(config_dir: &Path, legacy_path: &Path) -> Result<(), F
         return Ok(());
     }
 
-    let mut source = File::open(legacy_path).map_err(|error| {
+    let source = File::open(legacy_path).map_err(|error| {
         Failure::new("IO_ERROR", format!("Could not read Qt settings: {error}"))
     })?;
     if source
@@ -946,27 +947,21 @@ fn migrate_qsettings_file(config_dir: &Path, legacy_path: &Path) -> Result<(), F
     }
     let mut bytes = Vec::new();
     source
+        .take(MAX_LEGACY_SETTINGS_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
-
-    let backup_path = config_dir.join("migration/qsettings-source.plist");
-    if !backup_path.exists() {
-        atomic_write(&backup_path, &bytes).map_err(|error| {
-            Failure::new(
-                "IO_ERROR",
-                format!(
-                    "Could not back up Qt settings before migration: {}",
-                    error.message
-                ),
-            )
-        })?;
+    if bytes.len() as u64 > MAX_LEGACY_SETTINGS_BYTES {
+        return Err(Failure::new(
+            "SIZE_LIMIT_EXCEEDED",
+            "Legacy Qt settings exceed the 4 MiB migration limit.",
+        ));
     }
     let document =
         PlistValue::from_reader(std::io::Cursor::new(bytes.as_slice())).map_err(|_| {
             Failure::new(
-            "INVALID_SETTINGS",
-            "Legacy Qt settings are not a valid property list; the source backup was preserved.",
-        )
+                "INVALID_SETTINGS",
+                "Legacy Qt settings are not a valid property list.",
+            )
         })?;
     let values = document.as_dictionary().ok_or_else(|| {
         Failure::new(
@@ -1316,18 +1311,11 @@ fn database_select_file(
     state: &BridgeState,
     cancelled: &AtomicBool,
 ) -> Result<Value, Failure> {
-    let Some(selection) = app
-        .dialog()
-        .file()
-        .add_filter("SQLite database", &["db", "sqlite", "sqlite3"])
-        .blocking_pick_file()
-    else {
-        return Err(Failure::new("CANCELLED", "File selection was cancelled."));
-    };
+    let selection = file_dialog::select(app, FileDialog::Open(&["db", "sqlite", "sqlite3"]))?;
     if cancelled.load(Ordering::Relaxed) {
         return Err(Failure::new("CANCELLED", "Operation was cancelled."));
     }
-    let path = selected_path(selection)?;
+    let path = selection.path()?;
     let suffix = path
         .extension()
         .and_then(|value| value.to_str())
@@ -1351,6 +1339,8 @@ fn database_select_file(
                 "Could not access the selected database file.",
             )
         })?;
+    #[cfg(target_os = "macos")]
+    let path = sqlite_access::database_candidate(&path);
     let file_name = path
         .file_name()
         .and_then(|name| name.to_str())
@@ -1995,15 +1985,29 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         .parent()
         .ok_or_else(|| Failure::new("IO_ERROR", "Target path has no parent directory."))?;
     fs::create_dir_all(directory).map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
-    atomic_write_from(directory, path, bytes)
+    atomic_write_from(directory, path, bytes, None)
 }
 
-fn atomic_write_from(directory: &Path, path: &Path, bytes: &[u8]) -> Result<(), Failure> {
+fn atomic_write_from(
+    directory: &Path,
+    path: &Path,
+    bytes: &[u8],
+    permissions: Option<fs::Permissions>,
+) -> Result<(), Failure> {
     let mut temporary = tempfile::NamedTempFile::new_in(directory)
         .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
     temporary
         .write_all(bytes)
-        .and_then(|()| temporary.as_file().sync_all())
+        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+    if let Some(permissions) = permissions {
+        temporary
+            .as_file()
+            .set_permissions(permissions)
+            .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
+    }
+    temporary
+        .as_file()
+        .sync_all()
         .map_err(|error| Failure::new("IO_ERROR", error.to_string()))?;
     temporary
         .persist(path)
@@ -2015,6 +2019,12 @@ fn atomic_write_from(directory: &Path, path: &Path, bytes: &[u8]) -> Result<(), 
 fn write_selected_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
     use objc2_foundation::{NSFileManager, NSSearchPathDirectory, NSSearchPathDomainMask, NSURL};
 
+    let permissions = match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_file() => Some(metadata.permissions()),
+        Ok(_) => None,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => return Err(Failure::new("IO_ERROR", error.to_string())),
+    };
     // The save panel grants access to the selected file, while Foundation supplies a
     // writable staging directory on the same volume for the atomic rename.
     let directory = objc2::rc::autoreleasepool(|_| {
@@ -2031,7 +2041,7 @@ fn write_selected_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
             .to_file_path()
             .ok_or_else(|| Failure::new("IO_ERROR", "Invalid replacement directory."))
     })?;
-    let result = atomic_write_from(&directory, path, bytes);
+    let result = atomic_write_from(&directory, path, bytes, permissions);
     let _ = fs::remove_dir(&directory);
     result
 }
@@ -2049,11 +2059,6 @@ fn save_settings(path: &Path, settings: &ApplicationSettings) -> Result<(), Fail
     let bytes = serde_json::to_vec_pretty(&file)
         .map_err(|error| Failure::new("INTERNAL_ERROR", error.to_string()))?;
     atomic_write(path, &bytes)
-}
-
-fn selected_path(file: FilePath) -> Result<PathBuf, Failure> {
-    file.into_path()
-        .map_err(|error| Failure::new("IO_ERROR", error.to_string()))
 }
 
 fn clipboard_image_from_png(bytes: &[u8]) -> Result<tauri::image::Image<'static>, Failure> {
@@ -2119,13 +2124,17 @@ fn read_text_file(path: &Path) -> Result<Value, Failure> {
 }
 
 fn write_text_file(path: &Path, text: &str) -> Result<Value, Failure> {
-    let bytes = text.as_bytes();
-    if bytes.len() > MAX_VALUE_BYTES {
+    if text.len() > MAX_VALUE_BYTES {
         return Err(Failure::new(
             "SIZE_LIMIT_EXCEEDED",
             "Text to save is larger than 1 MiB.",
         ));
     }
+    write_text_output(path, text)
+}
+
+fn write_text_output(path: &Path, text: &str) -> Result<Value, Failure> {
+    let bytes = text.as_bytes();
     write_selected_file(path, bytes)?;
     let file_name = path
         .file_name()
@@ -2134,12 +2143,12 @@ fn write_text_file(path: &Path, text: &str) -> Result<Value, Failure> {
     Ok(json!({"fileName": file_name, "bytesWritten": bytes.len()}))
 }
 
-fn file_filter(file_type: &str) -> (&'static str, &'static [&'static str]) {
+fn file_extensions(file_type: &str) -> &'static [&'static str] {
     match file_type {
-        "data" => ("Data files", &["json", "yaml", "yml", "toml"]),
-        "markdown" => ("Markdown files", &["md", "markdown"]),
-        "html" => ("HTML files", &["html", "htm"]),
-        _ => ("Text files", &["txt"]),
+        "data" => &["json", "yaml", "yml", "toml"],
+        "markdown" => &["md", "markdown"],
+        "html" => &["html", "htm"],
+        _ => &["txt"],
     }
 }
 
@@ -2227,19 +2236,12 @@ fn execute_operation(
                 app,
                 json!({"type":"progress", "requestId":request.request_id, "percent":5, "message":"Waiting for file selection"}),
             );
-            let Some(selection) = app
-                .dialog()
-                .file()
-                .add_filter("PNG image", &["png"])
-                .set_file_name("qrcode.png")
-                .blocking_save_file()
-            else {
-                return Err(Failure::new("CANCELLED", "File selection was cancelled."));
-            };
+            let selection =
+                file_dialog::select(app, FileDialog::Save(&["png"], "qrcode.png".into()))?;
             if cancelled.load(Ordering::Relaxed) {
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
-            let path = selected_path(selection)?;
+            let path = selection.path()?;
             write_selected_file(&path, &bytes)?;
             let file_name = path
                 .file_name()
@@ -2330,36 +2332,39 @@ fn execute_operation(
             }
         }
         "phraseData" => phrase_operation(app, &request.payload),
-        "openTextFile" | "saveTextFile" => {
+        "openTextFile" | "saveTextFile" | "exportMarkdownHtml" => {
+            let html = if request.operation == "exportMarkdownHtml" {
+                Some(petal_core::render_markdown(
+                    payload["markdown"].as_str().expect("validated Markdown"),
+                )?)
+            } else {
+                None
+            };
+            if cancelled.load(Ordering::Relaxed) {
+                return Err(Failure::new("CANCELLED", "Operation was cancelled."));
+            }
             emit(
                 app,
                 json!({"type":"progress", "requestId":request.request_id, "percent":5, "message":"Waiting for file selection"}),
             );
-            let file_type = payload
-                .get("fileType")
-                .and_then(Value::as_str)
-                .unwrap_or("text");
-            let (filter_name, extensions) = file_filter(file_type);
-            let dialog = app.dialog().file().add_filter(filter_name, extensions);
-            let selection = if request.operation == "openTextFile" {
-                dialog.blocking_pick_file()
+            let dialog = if html.is_some() {
+                FileDialog::Save(file_extensions("html"), "preview.html".into())
             } else {
-                let name = payload
-                    .get("suggestedName")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                dialog
-                    .set_file_name(safe_suggested_name(name, file_type))
-                    .blocking_save_file()
+                let file_type = payload["fileType"].as_str().unwrap_or("text");
+                let extensions = file_extensions(file_type);
+                if request.operation == "openTextFile" {
+                    FileDialog::Open(extensions)
+                } else {
+                    let name = payload["suggestedName"].as_str().unwrap_or_default();
+                    FileDialog::Save(extensions, safe_suggested_name(name, file_type))
+                }
             };
-            let Some(selection) = selection else {
-                return Err(Failure::new("CANCELLED", "File selection was cancelled."));
-            };
+            let selection = file_dialog::select(app, dialog)?;
             // shortcut: cannot cancel an open system dialog, revisit if the API adds support.
             if cancelled.load(Ordering::Relaxed) {
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
-            let path = selected_path(selection)?;
+            let path = selection.path()?;
             if request.operation == "openTextFile" {
                 emit(
                     app,
@@ -2371,7 +2376,11 @@ fn execute_operation(
                     app,
                     json!({"type":"progress", "requestId":request.request_id, "percent":20, "message":"Writing file"}),
                 );
-                write_text_file(&path, payload["text"].as_str().expect("validated text"))
+                if let Some(html) = html {
+                    write_text_output(&path, html["html"].as_str().expect("rendered HTML"))
+                } else {
+                    write_text_file(&path, payload["text"].as_str().expect("validated text"))
+                }
             }
         }
         "getSettings" => {
@@ -2385,6 +2394,9 @@ fn execute_operation(
             if let Some(object) = value.as_object_mut() {
                 for key in ["windowWidth", "windowHeight", "windowX", "windowY"] {
                     object.remove(key);
+                }
+                if state.legacy_settings_import_failed.load(Ordering::Relaxed) {
+                    object.insert("legacySettingsImportFailed".to_owned(), Value::Bool(true));
                 }
             }
             Ok(value)
@@ -2525,18 +2537,11 @@ fn image_operation(
         }
         "imageOpen" => {
             progress(5, "Waiting for file selection");
-            let Some(selection) = app
-                .dialog()
-                .file()
-                .add_filter("Images", &["png", "jpg", "jpeg", "bmp", "gif", "webp"])
-                .blocking_pick_file()
-            else {
-                return Err(Failure::new("CANCELLED", "File selection was cancelled."));
-            };
+            let selection = file_dialog::select(app, FileDialog::Open(IMAGE_EXTENSIONS))?;
             if cancelled.load(Ordering::Relaxed) {
                 return Err(Failure::new("CANCELLED", "Operation was cancelled."));
             }
-            open_image(selected_path(selection)?)
+            open_image(selection.path()?)
         }
         "imageEdit" | "imageReset" | "imageSave" | "imageSplit" => {
             let current = state
@@ -2597,19 +2602,14 @@ fn image_operation(
                         .filter(|name| !name.is_empty())
                         .unwrap_or("image");
                     progress(5, "Waiting for file selection");
-                    let Some(selection) = app
-                        .dialog()
-                        .file()
-                        .add_filter("Images", &["png", "jpg", "jpeg", "bmp", "gif", "webp"])
-                        .set_file_name(format!("{base}-edited.png"))
-                        .blocking_save_file()
-                    else {
-                        return Err(Failure::new("CANCELLED", "File selection was cancelled."));
-                    };
+                    let selection = file_dialog::select(
+                        app,
+                        FileDialog::Save(IMAGE_EXTENSIONS, format!("{base}-edited.png")),
+                    )?;
                     if cancelled.load(Ordering::Relaxed) {
                         return Err(Failure::new("CANCELLED", "Operation was cancelled."));
                     }
-                    let path = selected_path(selection)?;
+                    let path = selection.path()?;
                     progress(30, "Saving image");
                     let bytes = petal_core::save_image_bytes(&current.current, &path)?;
                     write_selected_file(&path, &bytes)?;
@@ -2619,18 +2619,19 @@ fn image_operation(
                 }
                 "imageSplit" => {
                     progress(5, "Waiting for folder selection");
-                    let Some(selection) = app
-                        .dialog()
-                        .file()
-                        .set_title("Select save folder")
-                        .blocking_pick_folder()
-                    else {
-                        return Err(Failure::new("CANCELLED", "Folder selection was cancelled."));
-                    };
+                    let selection = file_dialog::select(
+                        app,
+                        FileDialog::Folder {
+                            directory: None,
+                            title: "Select save folder",
+                            message: None,
+                            prompt: None,
+                        },
+                    )?;
                     if cancelled.load(Ordering::Relaxed) {
                         return Err(Failure::new("CANCELLED", "Operation was cancelled."));
                     }
-                    let folder = selected_path(selection)?;
+                    let folder = selection.path()?;
                     progress(20, "Splitting image");
                     petal_core::split_image(
                         &current.current,
@@ -2747,10 +2748,12 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            migrate_legacy_qsettings(app.handle()).map_err(|error| {
+            if let Err(error) = migrate_legacy_qsettings(app.handle()) {
                 eprintln!("Qt settings migration failed: {}", error.code);
-                std::io::Error::other("Could not safely import legacy settings")
-            })?;
+                app.state::<BridgeState>()
+                    .legacy_settings_import_failed
+                    .store(true, Ordering::Relaxed);
+            }
             let config_dir = app.path().app_config_dir()?;
             let settings = load_settings(&config_dir.join("settings.json"));
             #[cfg(target_os = "macos")]
@@ -3103,6 +3106,27 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn generated_html_can_exceed_the_text_limit_and_preserves_permissions_on_overwrite() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("preview.html");
+        write_text_output(&path, "<p>Old preview</p>").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        let html = format!("<p>{}</p>", "x".repeat(MAX_VALUE_BYTES));
+        assert_eq!(
+            write_text_output(&path, &html).unwrap()["bytesWritten"],
+            html.len()
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), html);
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o644
+        );
+    }
+
     #[test]
     fn reads_text_file_using_shared_contract_fixture() {
         let fixture: Value = serde_json::from_str(include_str!(
@@ -3204,7 +3228,7 @@ mod tests {
     }
 
     #[test]
-    fn migrates_allowlisted_qt_settings_and_preserves_the_source_backup() {
+    fn migrates_allowlisted_qt_settings_without_copying_the_source() {
         let directory = tempfile::tempdir().unwrap();
         let config = directory.path().join("config");
         let legacy = directory.path().join("Qt.plist");
@@ -3239,8 +3263,7 @@ mod tests {
             assert!(!stored.contains(excluded));
         }
 
-        let backup = config.join("migration/qsettings-source.plist");
-        assert_eq!(fs::read(backup).unwrap(), fixture);
+        assert!(!config.join("migration/qsettings-source.plist").exists());
         assert_eq!(fs::read(&legacy).unwrap(), fixture);
         let settings_path = config.join("settings.json");
         let mut user_settings = load_settings(&settings_path).unwrap();
@@ -3251,19 +3274,20 @@ mod tests {
     }
 
     #[test]
-    fn reports_invalid_qt_settings_after_backing_up_the_source() {
+    fn invalid_legacy_settings_leave_the_source_and_current_settings_intact() {
         let directory = tempfile::tempdir().unwrap();
         let config = directory.path().join("config");
         let legacy = directory.path().join("Qt.plist");
         fs::write(&legacy, b"not a plist").unwrap();
+        let settings_path = config.join("settings.json");
+        save_settings(&settings_path, &ApplicationSettings::default()).unwrap();
+        let settings = fs::read(&settings_path).unwrap();
 
         let error = migrate_qsettings_file(&config, &legacy).unwrap_err();
         assert_eq!(error.code, "INVALID_SETTINGS");
-        assert_eq!(
-            fs::read(config.join("migration/qsettings-source.plist")).unwrap(),
-            b"not a plist"
-        );
-        assert!(!config.join("settings.json").exists());
+        assert_eq!(fs::read(&legacy).unwrap(), b"not a plist");
+        assert_eq!(fs::read(&settings_path).unwrap(), settings);
+        assert!(!config.join("migration/qsettings-source.plist").exists());
     }
 
     #[test]

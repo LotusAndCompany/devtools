@@ -214,6 +214,10 @@ export type OperationContracts = {
         };
     };
     renderMarkdown: { input: { markdown: string }; output: { html: string } };
+    exportMarkdownHtml: {
+        input: { markdown: string };
+        output: { fileName: string; bytesWritten: number };
+    };
     generateQr: {
         input: { type: QrCodeType; parameters: Record<string, string> };
         output: { content: string; imageDataUrl: string };
@@ -234,7 +238,10 @@ export type OperationContracts = {
               };
         output: { functions: CommandFunction[] } | { command: string };
     };
-    getSettings: { input: EmptyOperationInput; output: ApplicationSettings };
+    getSettings: {
+        input: EmptyOperationInput;
+        output: ApplicationSettings & { legacySettingsImportFailed?: boolean };
+    };
     saveSettings: { input: ApplicationSettings; output: { saved: true } };
     copyToClipboard: {
         input: { text: string } | { imageDataUrl: string };

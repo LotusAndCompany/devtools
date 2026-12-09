@@ -490,9 +490,16 @@ pub fn render_markdown(markdown: &str) -> Result<Value, Failure> {
     let mut rendered = String::new();
     html::push_html(&mut rendered, Parser::new_ext(markdown, options));
     let clean = ammonia::clean(&rendered);
-    Ok(
-        json!({"html": format!("<!doctype html>\n<html><head><meta charset=\"utf-8\"></head><body>{clean}</body></html>")}),
-    )
+    let document = format!(
+        "<!doctype html>\n<html><head><meta charset=\"utf-8\"></head><body>{clean}</body></html>"
+    );
+    if document.len() > crate::MAX_OUTPUT_BYTES {
+        return Err(Failure::new(
+            "SIZE_LIMIT_EXCEEDED",
+            "Rendered HTML is larger than 4 MiB.",
+        ));
+    }
+    Ok(json!({"html": document}))
 }
 
 pub fn command_data(payload: &Value) -> Result<Value, Failure> {
@@ -1190,17 +1197,22 @@ pub fn split_image(
             outputs.push((staged_path, folder_path.join(name)));
         }
     }
-    if outputs.iter().any(|(_, target)| target.exists()) {
-        return Err(Failure::new(
-            "IO_ERROR",
-            "Split image files already exist in the selected folder.",
-        ));
-    }
     let mut written = Vec::new();
     for (staged, target) in outputs {
-        if let Err(error) = std::fs::rename(staged, &target) {
+        let result = tempfile::TempPath::try_from_path(staged).and_then(|staged| {
+            staged
+                .persist_noclobber(&target)
+                .map_err(|error| error.error)
+        });
+        if let Err(error) = result {
             for path in written {
                 let _ = std::fs::remove_file(path);
+            }
+            if error.kind() == std::io::ErrorKind::AlreadyExists {
+                return Err(Failure::new(
+                    "IO_ERROR",
+                    "Split image files already exist in the selected folder.",
+                ));
             }
             return Err(Failure::new(
                 "IO_ERROR",
@@ -1630,6 +1642,32 @@ mod tests {
         let regex = evaluate_regex(&json!({"pattern":"(猫)","text":"🍣猫","replacement":"$1","global":true,"caseInsensitive":false,"multiline":false,"dotMatchesEverything":false,"useUnicodeProperties":true,"extendedPatternSyntax":false}), &AtomicBool::new(false)).unwrap();
         assert_eq!(regex["matches"][0]["offset"], 2);
         assert_eq!(regex["matches"][0]["groups"][1]["offset"], 2);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn image_split_keeps_existing_names_and_rolls_back_new_tiles_on_conflict() {
+        let directory = tempfile::tempdir().unwrap();
+        let existing = directory.path().join("sample_1_0.png");
+        let missing = Path::new("missing.png");
+        std::os::unix::fs::symlink(missing, &existing).unwrap();
+        let config = json!({"mode": "division", "horizontalDivisions": 2, "verticalDivisions": 1});
+        let source = DynamicImage::new_rgba8(4, 2);
+
+        let error = split_image(
+            &source,
+            Path::new("sample.png"),
+            directory.path(),
+            &config,
+            &std::sync::atomic::AtomicBool::new(false),
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.message,
+            "Split image files already exist in the selected folder."
+        );
+        assert_eq!(fs::read_link(&existing).unwrap(), missing);
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
     }
 
     #[test]
