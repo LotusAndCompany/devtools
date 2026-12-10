@@ -5,5 +5,8 @@
     "exclude": [
         "res/**/*.ts"
     ],
-    "files": []
+    "files": [],
+    "references": [
+        { "path": "./frontend" }
+    ]
 }

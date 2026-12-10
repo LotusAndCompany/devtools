@@ -20,6 +20,7 @@ export default defineConfig({
         },
         starlight({
             title: "Petal",
+            disable404Route: true,
             favicon: "/favicon.png",
             description: "User guides and developer documentation for Petal on macOS.",
             social: [
