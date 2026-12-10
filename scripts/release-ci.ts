@@ -72,14 +72,29 @@ switch (command) {
         const { GITHUB_REPOSITORY: repository, GITHUB_REF_NAME: base } = process.env;
         if (!repository || !base) throw new Error("GitHub Actions must set GITHUB_REPOSITORY and GITHUB_REF_NAME");
 
-        // Find pending PRs so a rerun can recover after a failed build number update.
-        const pullRequests = JSON.parse(run([
-            "gh", "pr", "list", "--repo", repository, "--base", base, "--state", "open",
-            "--label", "autorelease: pending", "--json", "number,headRefName,headRefOid,isCrossRepository",
-        ])) as { number: number; headRefName: string; headRefOid: string; isCrossRepository: boolean }[];
+        // Use the action output before the new PR is visible in the pending list.
+        // Release Please can return 0 when it creates no PR.
+        const prNumber = process.env.RELEASE_PR_NUMBER;
+        const releasePrNumber = command === "bump-build-number" && prNumber && /^[1-9]\d*$/.test(prNumber)
+            ? prNumber
+            : undefined;
+        const fields = "number,headRefName,headRefOid,isCrossRepository,baseRefName,state";
+        const pullRequests: {
+            number: number; headRefName: string; headRefOid: string; isCrossRepository: boolean;
+            baseRefName: string; state: string;
+        }[] = releasePrNumber
+            ? [JSON.parse(run(["gh", "pr", "view", releasePrNumber, "--repo", repository, "--json", fields]))]
+            : JSON.parse(run([
+                "gh", "pr", "list", "--repo", repository, "--base", base, "--state", "open",
+                "--label", "autorelease: pending", "--json", fields,
+            ]));
         const releasePullRequests = pullRequests.filter(pr =>
+            pr.state === "OPEN" && pr.baseRefName === base &&
             !pr.isCrossRepository && pr.headRefName.startsWith(`release-please--branches--${base}--components--`)
         );
+        if (releasePrNumber && !releasePullRequests.length) {
+            throw new Error(`Release Please PR #${releasePrNumber} must be an open release PR for ${base}`);
+        }
         if (!releasePullRequests.length) break;
         if (releasePullRequests.length !== 1) throw new Error("Expected a single open Petal release PR");
         const { number, headRefName, headRefOid } = releasePullRequests[0];

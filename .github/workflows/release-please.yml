@@ -48,6 +48,7 @@ jobs:
       - name: Update macOS build number in the release PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr || '{}').number }}
           PREVIOUS_RELEASE_PR: ${{ steps.release-build.outputs.pr_number }}
           PREVIOUS_BUILD_NUMBER: ${{ steps.release-build.outputs.build_number }}
         run: bun scripts/release-ci.ts bump-build-number
