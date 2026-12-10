@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.2](https://github.com/LotusAndCompany/petal/compare/v0.9.1...v0.9.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* add petal privacy policy and local network description ([#190](https://github.com/LotusAndCompany/petal/issues/190)) ([47f182b](https://github.com/LotusAndCompany/petal/commit/47f182b7805f6b3cc2eff18293558ca177d15735))
+* restore file access in the macos sandbox ([#186](https://github.com/LotusAndCompany/petal/issues/186)) ([c0f5128](https://github.com/LotusAndCompany/petal/commit/c0f5128726ce0a0b050a57e7682e7f99ce183f40))
+
 ## [0.9.1](https://github.com/LotusAndCompany/petal/compare/v0.9.0...v0.9.1) (2026-12-08)
 
 
