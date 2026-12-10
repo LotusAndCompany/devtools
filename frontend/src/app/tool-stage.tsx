@@ -1,5 +1,6 @@
 import { WelcomePage } from "@/features/home";
-import { toolForPage, titleFor, tools, type PageId } from "./tool-registry";
+import type { ImagePageProps } from "@/features/image";
+import { toolForPage, titleFor, tools, type PageId, type ToolDefinition } from "./tool-registry";
 import type { Locale, ToolPageProps } from "@/shared/types";
 
 type ToolStageProps = {
@@ -7,8 +8,8 @@ type ToolStageProps = {
     locale: Locale;
     run: ToolPageProps["run"];
     databaseNavigationVersion: number;
-    droppedImage: ToolPageProps["droppedImage"];
-    onDroppedImageConsumed: ToolPageProps["onDroppedImageConsumed"];
+    droppedImage: ImagePageProps["droppedImage"];
+    onDroppedImageConsumed: ImagePageProps["onDroppedImageConsumed"];
     onNavigate: (page: PageId) => void;
 };
 
@@ -22,8 +23,30 @@ export function ToolStage({
     onNavigate,
 }: ToolStageProps) {
     const activeTool = toolForPage(activePage);
-    const ActiveScreen = activeTool?.screen;
     const keepAliveTools = tools.filter((tool) => tool.keepAlive);
+    const renderTool = ({ id, screen: Screen }: ToolDefinition) => {
+        const pageProps = { locale, run, active: activePage === id };
+        if (id === "db") {
+            return (
+                <Screen
+                    key={id}
+                    {...pageProps}
+                    databaseNavigationVersion={databaseNavigationVersion}
+                />
+            );
+        }
+        if (id === "image") {
+            return (
+                <Screen
+                    key={id}
+                    {...pageProps}
+                    droppedImage={droppedImage}
+                    onDroppedImageConsumed={onDroppedImageConsumed}
+                />
+            );
+        }
+        return <Screen key={id} {...pageProps} />;
+    };
 
     return (
         <div data-slot="page-stack" className="flex-1 min-h-0 overflow-auto bg-background">
@@ -36,35 +59,21 @@ export function ToolStage({
                 >
                     {activePage === "welcome" ? (
                         <WelcomePage locale={locale} onOpen={onNavigate} tools={tools} />
-                    ) : ActiveScreen ? (
-                        <ActiveScreen
-                            key={activePage}
-                            locale={locale}
-                            run={run}
-                            active
-                            droppedImage={droppedImage}
-                            onDroppedImageConsumed={onDroppedImageConsumed}
-                        />
+                    ) : activeTool ? (
+                        renderTool(activeTool)
                     ) : null}
                 </section>
             ) : null}
-            {keepAliveTools.map(({ id, screen: Screen }) => (
+            {keepAliveTools.map((tool) => (
                 <section
-                    key={id}
+                    key={tool.id}
                     className="min-h-full [&[hidden]]:hidden"
                     data-slot="page-host"
-                    data-page={id}
-                    aria-label={titleFor(id, locale)}
-                    hidden={activePage !== id}
+                    data-page={tool.id}
+                    aria-label={titleFor(tool.id, locale)}
+                    hidden={activePage !== tool.id}
                 >
-                    <Screen
-                        locale={locale}
-                        run={run}
-                        active={activePage === id}
-                        droppedImage={droppedImage}
-                        onDroppedImageConsumed={onDroppedImageConsumed}
-                        databaseNavigationVersion={databaseNavigationVersion}
-                    />
+                    {renderTool(tool)}
                 </section>
             ))}
         </div>

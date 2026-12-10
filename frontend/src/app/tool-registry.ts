@@ -17,10 +17,10 @@ import {
 } from "lucide-react";
 import { CommandPage } from "@/features/command";
 import { DataPage } from "@/features/data";
-import { DatabasePage } from "@/features/db";
+import { DatabasePage, type DatabasePageProps } from "@/features/db";
 import { DiffPage } from "@/features/diff";
 import { HttpPage } from "@/features/http";
-import { ImagePage } from "@/features/image";
+import { ImagePage, type ImagePageProps } from "@/features/image";
 import { MarkdownPage } from "@/features/markdown";
 import { PhrasePage } from "@/features/phrase";
 import { QrPage } from "@/features/qr";
@@ -33,16 +33,18 @@ export type { ToolId } from "@/shared/types";
 export type PageId = "welcome" | ToolId;
 
 export type ToolDefinition = {
-    id: ToolId;
     nativeId: number;
     en: string;
     ja: string;
     detailEn: string;
     detailJa: string;
     icon: LucideIcon;
-    screen: ComponentType<ToolPageProps>;
     keepAlive?: boolean;
-};
+} & (
+    | { id: "db"; screen: ComponentType<DatabasePageProps> }
+    | { id: "image"; screen: ComponentType<ImagePageProps> }
+    | { id: Exclude<ToolId, "db" | "image">; screen: ComponentType<ToolPageProps> }
+);
 
 export const tools: ToolDefinition[] = [
     {

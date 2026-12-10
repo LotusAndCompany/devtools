@@ -19,7 +19,8 @@ import { forkUiEffect, runUiEffect } from "@/shared/effect";
 import { toast } from "@/shared/components/ui/toast";
 import { text } from "@/shared/tool-page";
 import { toolForPage, type PageId } from "./tool-registry";
-import type { DroppedImage, Locale } from "@/shared/types";
+import type { DroppedImage } from "@/features/image";
+import type { Locale } from "@/shared/types";
 
 type UseNativeBridgeOptions = {
     locale: Locale;

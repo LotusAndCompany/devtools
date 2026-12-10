@@ -9,12 +9,9 @@ import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { toast } from "@/shared/components/ui/toast";
 import { runUiEffect } from "@/shared/effect";
-import {
-    applyMarkdownPreviewTheme,
-    watchMarkdownPreviewTheme,
-} from "@/shared/markdown-preview-theme";
 import { Heading, OutputMessage, text, useOperation } from "@/shared/tool-page";
 import type { ToolPageProps } from "@/shared/types";
+import { applyMarkdownPreviewTheme, watchMarkdownPreviewTheme } from "./preview-theme";
 
 export function MarkdownPage({ locale, run }: ToolPageProps) {
     const { busy, error, execute, setError } = useOperation(run);
