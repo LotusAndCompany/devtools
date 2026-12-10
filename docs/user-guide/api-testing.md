@@ -105,8 +105,8 @@ body for `POST` and `PUT` requests with `Content-Type: application/json`.
 | 5xx | Server error |
 
 Petal follows redirects within the same origin (the same URL scheme, host, and
-port). When the origin changes, the response area shows the 3xx status from the
-original server.
+port). When the origin changes, the response area shows the 3xx status, why
+Petal stopped the redirect, and the destination URL.
 
 ### Common Status Codes
 

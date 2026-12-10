@@ -251,6 +251,35 @@ export function HttpPage({ locale, run }: ToolPageProps) {
                     <CardContent className="flex flex-1 min-h-0 flex-col">
                         {response ? (
                             <>
+                                {response.blockedRedirectUrl && (
+                                    <FeedbackAlert
+                                        title={text(
+                                            locale,
+                                            "Redirect blocked",
+                                            "リダイレクトを停止しました",
+                                        )}
+                                        description={
+                                            <div>
+                                                <div>
+                                                    {text(
+                                                        locale,
+                                                        "This redirect changes the URL scheme, host, or port. Petal did not send the request to the destination.",
+                                                        "URL のスキーム、ホスト、ポートのいずれかが異なるため、リダイレクト先にはリクエストを送信しませんでした。",
+                                                    )}
+                                                </div>
+                                                <div className="mt-1 wrap-anywhere">
+                                                    {text(
+                                                        locale,
+                                                        "Redirect destination",
+                                                        "リダイレクト先",
+                                                    )}
+                                                    {": "}
+                                                    {response.blockedRedirectUrl}
+                                                </div>
+                                            </div>
+                                        }
+                                    />
+                                )}
                                 {response.errorCode !== 0 && response.error && (
                                     <FeedbackAlert
                                         title={

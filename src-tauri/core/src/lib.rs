@@ -236,6 +236,7 @@ pub async fn send_http_request(
 ) -> Result<Value, Failure> {
     use futures_util::StreamExt;
     use reqwest::header::{HeaderName, HeaderValue, CONTENT_TYPE};
+    use std::sync::{Arc, OnceLock};
     use std::time::{Duration, Instant};
 
     let invalid = || {
@@ -295,6 +296,8 @@ pub async fn send_http_request(
         headers.insert(name, value);
     }
 
+    let blocked_redirect_url = Arc::new(OnceLock::new());
+    let redirect_url = Arc::clone(&blocked_redirect_url);
     let default_redirect = reqwest::redirect::Policy::default();
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::custom(move |attempt| {
@@ -305,6 +308,7 @@ pub async fn send_http_request(
             {
                 default_redirect.redirect(attempt)
             } else {
+                let _ = redirect_url.set(attempt.url().clone());
                 attempt.stop()
             }
         }))
@@ -402,7 +406,7 @@ pub async fn send_http_request(
     } else {
         reason
     };
-    Ok(json!({
+    let mut result = json!({
         "status": status.as_u16(),
         "reason": reason,
         "elapsedMs": started.elapsed().as_millis() as u64,
@@ -410,7 +414,11 @@ pub async fn send_http_request(
         "error": error,
         "body": String::from_utf8_lossy(&body),
         "bytes": body.len(),
-    }))
+    });
+    if let Some(url) = blocked_redirect_url.get() {
+        result["blockedRedirectUrl"] = json!(url.as_str());
+    }
+    Ok(result)
 }
 
 fn percent_encode_query_component(value: &str) -> String {
@@ -613,6 +621,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(result["status"], 200);
+        assert!(result.get("blockedRedirectUrl").is_none());
         assert_eq!(result["body"], "response");
         assert_eq!(result["bytes"], 8);
         assert_eq!(result["errorCode"], 0);
@@ -662,6 +671,7 @@ mod tests {
         .await
         .unwrap();
         assert_eq!(result["status"], 307);
+        assert_eq!(result["blockedRedirectUrl"], "https://example.invalid/");
         assert_eq!(result["errorCode"], 0);
         server.join().unwrap();
     }

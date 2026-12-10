@@ -42,6 +42,58 @@ describe("HttpPage", () => {
         });
     });
 
+    it.each([
+        [
+            "en",
+            "Send",
+            "Redirect blocked",
+            "This redirect changes the URL scheme, host, or port.",
+            "Redirect destination",
+            "Response body",
+        ],
+        [
+            "ja",
+            "送信",
+            "リダイレクトを停止しました",
+            "URL のスキーム、ホスト、ポートのいずれかが異なるため",
+            "リダイレクト先",
+            "レスポンス本文",
+        ],
+    ] as const)(
+        "shows the blocked redirect in %s",
+        async (locale, sendLabel, title, explanation, destination, bodyLabel) => {
+            const redirectUrl = "https://example.invalid/next";
+            const run = createOperationRunner({
+                sendHttpRequest: () => ({
+                    status: 307,
+                    reason: "Temporary Redirect",
+                    elapsedMs: 8,
+                    errorCode: 0,
+                    error: "",
+                    body: "redirect response",
+                    bytes: 17,
+                    blockedRedirectUrl: redirectUrl,
+                }),
+            });
+
+            render(<HttpPage locale={locale} run={run} />);
+            fireEvent.change(screen.getByLabelText("URL"), {
+                target: { value: "https://example.test/items" },
+            });
+            fireEvent.click(screen.getByRole("button", { name: sendLabel }));
+
+            const notice = await screen.findByRole("alert");
+            expect(notice.textContent).toContain(title);
+            expect(notice.textContent).toContain(explanation);
+            expect(notice.textContent).toContain(`${destination}: ${redirectUrl}`);
+            expect(screen.queryByRole("link", { name: redirectUrl })).toBeNull();
+            expect(screen.getByText(/307 Temporary Redirect/)).toBeTruthy();
+            expect((screen.getByLabelText(bodyLabel) as HTMLTextAreaElement).value).toBe(
+                "redirect response",
+            );
+        },
+    );
+
     it("displays network error details while keeping the response body visible", async () => {
         const run = createOperationRunner({
             sendHttpRequest: () => ({
