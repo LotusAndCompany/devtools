@@ -60,7 +60,6 @@
     }
   ],
   "env": {
-    "browser": true,
-    "vitest": true
+    "browser": true
   }
 }
