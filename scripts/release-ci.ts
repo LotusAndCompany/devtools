@@ -78,9 +78,9 @@ switch (command) {
         const releasePrNumber = command === "bump-build-number" && prNumber && /^[1-9]\d*$/.test(prNumber)
             ? prNumber
             : undefined;
-        const fields = "number,headRefName,headRefOid,isCrossRepository,baseRefName,state";
+        const fields = "number,headRefName,isCrossRepository,baseRefName,state";
         const pullRequests: {
-            number: number; headRefName: string; headRefOid: string; isCrossRepository: boolean;
+            number: number; headRefName: string; isCrossRepository: boolean;
             baseRefName: string; state: string;
         }[] = releasePrNumber
             ? [JSON.parse(run(["gh", "pr", "view", releasePrNumber, "--repo", repository, "--json", fields]))]
@@ -97,7 +97,12 @@ switch (command) {
         }
         if (!releasePullRequests.length) break;
         if (releasePullRequests.length !== 1) throw new Error("Expected a single open Petal release PR");
-        const { number, headRefName, headRefOid } = releasePullRequests[0];
+        const { number, headRefName } = releasePullRequests[0];
+
+        // Pull request metadata can still show the old head after Release Please updates the branch.
+        const headRefOid = run([
+            "gh", "api", `repos/${repository}/git/ref/heads/${headRefName}`, "--jq", ".object.sha",
+        ]).trim();
 
         const projectAt = (ref: string) => run([
             "gh", "api", `repos/${repository}/contents/${projectPath}`,
