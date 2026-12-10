@@ -104,6 +104,10 @@ body for `POST` and `PUT` requests with `Content-Type: application/json`.
 | 4xx | Client error |
 | 5xx | Server error |
 
+Petal follows redirects within the same origin (the same URL scheme, host, and
+port). When the origin changes, the response area shows the 3xx status from the
+original server.
+
 ### Common Status Codes
 
 | Code | Meaning |

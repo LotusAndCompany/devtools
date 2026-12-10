@@ -15,7 +15,7 @@ If you previously used the Qt version of DevTools, quit both DevTools and Petal.
 
 ## Network connections
 
-When you use the HTTP or database tools, Petal sends the request data or credentials you provide to the server you choose. This includes services on your local network. If an HTTP server redirects the request to another host, Petal may also send request data to that host, including credentials supplied in custom headers such as `X-API-Key`. Each server operator handles the information it receives under its own policies.
+When you use the HTTP or database tools, Petal sends the request data or credentials you provide to the server you choose. This includes services on your local network. Petal follows HTTP redirects only when the URL scheme, host, and port stay the same. For other redirects, Petal returns the redirect response without sending request data or credentials to the destination. Each server operator handles the information it receives under its own policies.
 
 ## App Store and TestFlight diagnostics
 
