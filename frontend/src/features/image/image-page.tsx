@@ -11,13 +11,26 @@ import { ImageEditControls } from "./image-edit-controls";
 import { ImagePreview } from "./image-preview";
 import { ImageSplitControls } from "./image-split-controls";
 
+export type DroppedImage = {
+    id: string;
+    imageDataUrl: string;
+    fileName: string;
+    width: number;
+    height: number;
+};
+
+export type ImagePageProps = ToolPageProps & {
+    droppedImage?: DroppedImage | null;
+    onDroppedImageConsumed?: (id: string) => void;
+};
+
 export function ImagePage({
     locale,
     run,
     active,
     droppedImage,
     onDroppedImageConsumed,
-}: ToolPageProps) {
+}: ImagePageProps) {
     const { busy, error, execute, setError } = useOperation(run);
     const [image, setImage] = useState("");
     const [fileName, setFileName] = useState("");

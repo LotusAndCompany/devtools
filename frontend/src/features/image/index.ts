@@ -1,2 +1,1 @@
-export { ImagePage } from "./image-page";
-export type { DroppedImage } from "@/shared/types";
+export { ImagePage, type DroppedImage, type ImagePageProps } from "./image-page";

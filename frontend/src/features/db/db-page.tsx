@@ -17,7 +17,16 @@ import { QueryWorkspace } from "./query-workspace";
 import { TableBrowser } from "./table-browser";
 import type { DatabaseHistoryEntry, DatabaseQueryTab } from "./types";
 
-export function DatabasePage({ locale, run, active, databaseNavigationVersion }: ToolPageProps) {
+export type DatabasePageProps = ToolPageProps & {
+    databaseNavigationVersion?: number;
+};
+
+export function DatabasePage({
+    locale,
+    run,
+    active,
+    databaseNavigationVersion,
+}: DatabasePageProps) {
     const runWithLocalizedErrors = useCallback<OperationRunner>(
         (operation, payload) =>
             run(operation, payload).pipe(
