@@ -11,9 +11,11 @@ Lotus&Company Inc. develops Petal, a macOS developer utility. Petal does not sen
 
 Petal stores preferences, database connection history, and phrase templates on your Mac. It does not save database passwords. To remove Petal's stored settings and history, follow the [uninstall instructions](/petal/guides/getting-started/installation/#uninstall).
 
+If you previously used the Qt version of DevTools, quit both DevTools and Petal. In Finder, choose **Go > Go to Folder**, open `~/Library/Preferences/`, and move `com.trolltech.unknown-organization.DevTools.plist` to the Trash if it exists. A local build of Petal can otherwise import legacy settings and connection history again.
+
 ## Network connections
 
-When you use the HTTP or database tools, Petal sends the request data or credentials you provide to the server you choose. This includes services on your local network. The server operator handles that information under its own policies.
+When you use the HTTP or database tools, Petal sends the request data or credentials you provide to the server you choose. This includes services on your local network. If an HTTP server redirects the request to another host, Petal may also send request data to that host, including credentials supplied in custom headers such as `X-API-Key`. Each server operator handles the information it receives under its own policies.
 
 ## App Store and TestFlight diagnostics
 
