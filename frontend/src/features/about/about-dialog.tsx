@@ -2,7 +2,7 @@ import { markdownContent } from "@/shared/markdown-preview-theme";
 import { cn } from "@/shared/lib/utils";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Effect } from "effect";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { FeedbackAlert } from "@/shared/components/feedback-alert";
 import { toast } from "@/shared/components/ui/toast";
 import {
@@ -19,6 +19,7 @@ import { type AboutInfo, type OperationRunner } from "@/shared/bridge/types";
 import { forkUiEffect, runUiEffect } from "@/shared/effect";
 import { petalLogoUrl } from "@/shared/lib/resources";
 import { type Locale } from "@/shared/types";
+import { text } from "@/shared/tool-page";
 import { licenseTextOrFallback } from "./license";
 
 export function AboutDialog({
@@ -68,8 +69,8 @@ export function AboutDialog({
         return forkUiEffect(load);
     }, [open, run]);
 
-    const openLicenseLink = useCallback(
-        (event: MouseEvent<HTMLDivElement>) => {
+    const openLink = useCallback(
+        (event: MouseEvent<HTMLElement>) => {
             const href = (event.target as Element | null)
                 ?.closest?.("a[href]")
                 ?.getAttribute("href");
@@ -176,6 +177,13 @@ export function AboutDialog({
                             ))}
                         </dl>
                         <div className="flex items-center justify-end gap-(--space-12) mt-(--space-12)">
+                            <a
+                                className={cn(buttonVariants({ variant: "link" }), "mr-auto")}
+                                href="https://lotusandcompany.github.io/petal/privacy/"
+                                onClick={openLink}
+                            >
+                                {text(locale, "Privacy Policy", "プライバシーポリシー")}
+                            </a>
                             <Button variant="outline" onClick={copy} disabled={!info}>
                                 {locale === "ja" ? "コピー" : "Copy"}
                             </Button>
@@ -204,7 +212,7 @@ export function AboutDialog({
                                         markdownContent,
                                         "wrap-anywhere [&_pre]:whitespace-pre-wrap [&_table]:w-full",
                                     )}
-                                    onClick={openLicenseLink}
+                                    onClick={openLink}
                                     dangerouslySetInnerHTML={{ __html: licenseHtml }}
                                 />
                             ) : (
