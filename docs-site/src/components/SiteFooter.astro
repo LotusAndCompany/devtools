@@ -1,0 +1,29 @@
+---
+import DefaultFooter from "@astrojs/starlight/components/Footer.astro";
+
+const privacyUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/privacy/`;
+---
+
+<DefaultFooter><slot /></DefaultFooter>
+
+<footer class="site-footer" aria-label="Site information">
+    <a href={privacyUrl}>Privacy Policy</a>
+</footer>
+
+<style>
+    .site-footer {
+        margin-block-start: 2rem;
+        padding-block: 1rem;
+        border-block-start: 1px solid var(--sl-color-hairline-light);
+        font-size: var(--sl-text-sm);
+    }
+
+    .site-footer a {
+        color: var(--sl-color-gray-2);
+        text-underline-offset: 0.2em;
+    }
+
+    .site-footer a:hover {
+        color: var(--sl-color-text-accent);
+    }
+</style>
