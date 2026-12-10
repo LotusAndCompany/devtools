@@ -1,5 +1,6 @@
 ---
-title: Petal Privacy Policy
+title: Privacy Policy
+template: splash
 description: How Petal handles information in the macOS app and on its documentation site.
 editUrl: false
 ---
