@@ -1,1 +1,1 @@
-export { DatabasePage } from "./db-page";
+export { DatabasePage, type DatabasePageProps } from "./db-page";

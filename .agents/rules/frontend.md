@@ -36,4 +36,7 @@ paths:
 - Run bun run lint, bun run format:check, bun run --bun typecheck,
   bun run test, and bun run --bun build from frontend/ after frontend changes.
   Vitest runs on Node.js 26.
-- Keep frontend imports and shadcn output paths rooted at @/.
+- Use @/ for imports between directories under frontend/src/. Same-directory
+  imports and re-exports may use ./, including feature index.ts files.
+- Keep shadcn output paths rooted at @/. Shared assets outside frontend/src/
+  may be imported by relative path.

@@ -102,9 +102,9 @@ controls. Use `cn()` when composing variants or overriding shared classes.
 Use semantic classes such as `bg-background`, `text-foreground`, and
 `border-border`. The Tailwind entry and theme values live in
 `frontend/src/index.css`, which is imported by the React entry and
-registered in `components.json` for the shadcn CLI. Shared rules for
-generated Markdown HTML live in `frontend/src/shared/markdown-preview.css`
-and are also loaded into the preview iframe.
+registered in `components.json` for the shadcn CLI. The
+`markdown-preview` layer in that stylesheet contains the rules for generated
+Markdown HTML. The Markdown tool copies those rules into its preview iframe.
 
 ## Feedback
 
