@@ -29,6 +29,7 @@ export default defineConfig({
                     href: "https://github.com/LotusAndCompany/petal",
                 },
             ],
+            components: { Footer: "./src/components/SiteFooter.astro" },
             sidebar: [
                 {
                     label: "Getting started",

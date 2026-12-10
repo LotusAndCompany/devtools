@@ -236,6 +236,7 @@ pub async fn send_http_request(
 ) -> Result<Value, Failure> {
     use futures_util::StreamExt;
     use reqwest::header::{HeaderName, HeaderValue, CONTENT_TYPE};
+    use std::sync::{Arc, OnceLock};
     use std::time::{Duration, Instant};
 
     let invalid = || {
@@ -295,7 +296,22 @@ pub async fn send_http_request(
         headers.insert(name, value);
     }
 
+    let blocked_redirect_url = Arc::new(OnceLock::new());
+    let redirect_url = Arc::clone(&blocked_redirect_url);
+    let default_redirect = reqwest::redirect::Policy::default();
     let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::custom(move |attempt| {
+            if attempt
+                .previous()
+                .first()
+                .is_some_and(|original| original.origin() == attempt.url().origin())
+            {
+                default_redirect.redirect(attempt)
+            } else {
+                let _ = redirect_url.set(attempt.url().clone());
+                attempt.stop()
+            }
+        }))
         .connect_timeout(Duration::from_secs(30))
         .timeout(Duration::from_secs(30))
         .build()
@@ -390,7 +406,7 @@ pub async fn send_http_request(
     } else {
         reason
     };
-    Ok(json!({
+    let mut result = json!({
         "status": status.as_u16(),
         "reason": reason,
         "elapsedMs": started.elapsed().as_millis() as u64,
@@ -398,7 +414,11 @@ pub async fn send_http_request(
         "error": error,
         "body": String::from_utf8_lossy(&body),
         "bytes": body.len(),
-    }))
+    });
+    if let Some(url) = blocked_redirect_url.get() {
+        result["blockedRedirectUrl"] = json!(url.as_str());
+    }
+    Ok(result)
 }
 
 fn percent_encode_query_component(value: &str) -> String {
@@ -601,8 +621,57 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(result["status"], 200);
+        assert!(result.get("blockedRedirectUrl").is_none());
         assert_eq!(result["body"], "response");
         assert_eq!(result["bytes"], 8);
+        assert_eq!(result["errorCode"], 0);
+        server.join().unwrap();
+    }
+
+    #[tokio::test]
+    async fn follows_same_origin_redirects_and_returns_cross_origin_redirects() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+        use std::thread;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            for (expected, response) in [
+                ("/start", "302 Found\r\nLocation: /next"),
+                (
+                    "/next",
+                    "307 Temporary Redirect\r\nLocation: https://example.invalid/",
+                ),
+            ] {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut reader = BufReader::new(&stream);
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                assert!(line.starts_with(&format!("GET {expected}")));
+                loop {
+                    line.clear();
+                    if reader.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                        break;
+                    }
+                }
+                write!(
+                    stream,
+                    "HTTP/1.1 {response}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                )
+                .unwrap();
+            }
+        });
+
+        let result = send_http_request(
+            &local_http_payload(format!("http://{address}/start")),
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["status"], 307);
+        assert_eq!(result["blockedRedirectUrl"], "https://example.invalid/");
         assert_eq!(result["errorCode"], 0);
         server.join().unwrap();
     }

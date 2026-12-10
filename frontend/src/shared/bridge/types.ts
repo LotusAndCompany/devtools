@@ -179,6 +179,7 @@ export type HttpResponse = {
     error: string;
     body: string;
     bytes: number;
+    blockedRedirectUrl?: string;
 };
 
 export type OperationContracts = {

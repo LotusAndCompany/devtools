@@ -51,6 +51,12 @@ writeFileSync(
             macOS: {
                 bundleVersion: version,
                 infoPlist: join(project, "PetalArchive/AppStoreInfo.plist"),
+                files: {
+                    "Resources/ja.lproj/InfoPlist.strings": join(
+                        project,
+                        "PetalArchive/ja.lproj/InfoPlist.strings",
+                    ),
+                },
             },
         },
     }),
