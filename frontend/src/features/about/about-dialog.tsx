@@ -1,3 +1,4 @@
+import { markdownPreviewClasses } from "@/shared/markdown-preview";
 import { cn } from "@/shared/lib/utils";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Effect } from "effect";
@@ -207,7 +208,10 @@ export function AboutDialog({
                         >
                             {licenseHtml ? (
                                 <div
-                                    className="markdown-preview-content wrap-anywhere [&_pre]:whitespace-pre-wrap [&_table]:w-full"
+                                    className={cn(
+                                        markdownPreviewClasses.join(" "),
+                                        "[&_pre]:whitespace-pre-wrap [&_table]:w-full",
+                                    )}
                                     onClick={openLink}
                                     dangerouslySetInnerHTML={{ __html: licenseHtml }}
                                 />

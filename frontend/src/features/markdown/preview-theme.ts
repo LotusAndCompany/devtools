@@ -1,12 +1,40 @@
-function getPreviewStyles() {
-    for (const sheet of document.styleSheets) {
-        for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSLayerBlockRule && rule.name === "markdown-preview") {
-                return Array.from(rule.cssRules, (child) => child.cssText).join("\n");
-            }
+import { markdownPreviewClasses } from "@/shared/markdown-preview";
+
+const previewSelectors = markdownPreviewClasses.map((name) => `.${CSS.escape(name)}`);
+
+function collectPreviewRules(rules: CSSRuleList) {
+    const previewRules: string[] = [];
+
+    for (const rule of rules) {
+        if (rule instanceof CSSLayerBlockRule && rule.name === "base") {
+            previewRules.push(...Array.from(rule.cssRules, (baseRule) => baseRule.cssText));
+        } else if (
+            rule instanceof CSSStyleRule &&
+            previewSelectors.some((selector) => rule.selectorText.includes(selector))
+        ) {
+            previewRules.push(rule.cssText);
+        } else if (rule instanceof CSSGroupingRule) {
+            previewRules.push(...collectPreviewRules(rule.cssRules));
         }
     }
-    return "";
+
+    return previewRules;
+}
+
+function getPreviewStyles() {
+    const previewRules = new Set<string>();
+
+    for (const sheet of document.styleSheets) {
+        let rules: CSSRuleList;
+        try {
+            rules = sheet.cssRules;
+        } catch {
+            continue;
+        }
+        collectPreviewRules(rules).forEach((rule) => previewRules.add(rule));
+    }
+
+    return Array.from(previewRules).join("\n");
 }
 
 export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
@@ -30,9 +58,10 @@ export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
     const previewTheme = preview.documentElement.style;
     previewTheme.colorScheme = appTheme.colorScheme;
     for (const token of previewTokens) {
-        previewTheme.setProperty(token, appTheme.getPropertyValue(token).trim());
+        const value = appTheme.getPropertyValue(token).trim();
+        if (value) previewTheme.setProperty(token, value);
     }
-    preview.body.classList.add("markdown-preview-content");
+    preview.body.classList.add(...markdownPreviewClasses);
 }
 
 export function watchMarkdownPreviewTheme(applyPreviewTheme: () => void) {
