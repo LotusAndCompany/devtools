@@ -73,8 +73,11 @@ switch (command) {
         if (!repository || !base) throw new Error("GitHub Actions must set GITHUB_REPOSITORY and GITHUB_REF_NAME");
 
         // Use the action output before the new PR is visible in the pending list.
-        // The list also lets a rerun recover when Release Please returns no PR.
-        const releasePrNumber = command === "bump-build-number" ? process.env.RELEASE_PR_NUMBER : undefined;
+        // Release Please can return 0 when it creates no PR.
+        const prNumber = process.env.RELEASE_PR_NUMBER;
+        const releasePrNumber = command === "bump-build-number" && prNumber && /^[1-9]\d*$/.test(prNumber)
+            ? prNumber
+            : undefined;
         const fields = "number,headRefName,headRefOid,isCrossRepository,baseRefName,state";
         const pullRequests: {
             number: number; headRefName: string; headRefOid: string; isCrossRepository: boolean;
