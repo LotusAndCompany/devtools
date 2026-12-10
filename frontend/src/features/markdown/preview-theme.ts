@@ -1,12 +1,36 @@
-function getPreviewStyles() {
-    for (const sheet of document.styleSheets) {
-        for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSLayerBlockRule && rule.name === "markdown-preview") {
-                return Array.from(rule.cssRules, (child) => child.cssText).join("\n");
-            }
+function collectPreviewRules(rules: CSSRuleList) {
+    const previewRules: string[] = [];
+
+    for (const rule of rules) {
+        if (
+            rule instanceof CSSLayerBlockRule &&
+            (rule.name === "base" || rule.name === "components")
+        ) {
+            previewRules.push(rule.cssText);
+        } else if (rule instanceof CSSStyleRule && rule.selectorText === ".typeset-petal") {
+            previewRules.push(rule.cssText);
+        } else if (rule instanceof CSSGroupingRule) {
+            previewRules.push(...collectPreviewRules(rule.cssRules));
         }
     }
-    return "";
+
+    return previewRules;
+}
+
+function getPreviewStyles() {
+    const previewRules = new Set<string>();
+
+    for (const sheet of document.styleSheets) {
+        let rules: CSSRuleList;
+        try {
+            rules = sheet.cssRules;
+        } catch {
+            continue;
+        }
+        collectPreviewRules(rules).forEach((rule) => previewRules.add(rule));
+    }
+
+    return Array.from(previewRules).join("\n");
 }
 
 export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
@@ -24,15 +48,16 @@ export function applyMarkdownPreviewTheme(frame: HTMLIFrameElement | null) {
     }
 
     const previewTokens = new Set(
-        Array.from((style.textContent ?? "").matchAll(/var\((--[\w-]+)/g), ([, token]) => token),
+        Array.from((style.textContent ?? "").matchAll(/var\(\s*(--[\w-]+)/g), ([, token]) => token),
     );
     const appTheme = getComputedStyle(document.documentElement);
     const previewTheme = preview.documentElement.style;
     previewTheme.colorScheme = appTheme.colorScheme;
     for (const token of previewTokens) {
-        previewTheme.setProperty(token, appTheme.getPropertyValue(token).trim());
+        const value = appTheme.getPropertyValue(token).trim();
+        if (value) previewTheme.setProperty(token, value);
     }
-    preview.body.classList.add("markdown-preview-content");
+    preview.body.classList.add("typeset", "typeset-petal");
 }
 
 export function watchMarkdownPreviewTheme(applyPreviewTheme: () => void) {

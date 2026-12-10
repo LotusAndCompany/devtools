@@ -207,7 +207,10 @@ export function AboutDialog({
                         >
                             {licenseHtml ? (
                                 <div
-                                    className="markdown-preview-content wrap-anywhere [&_pre]:whitespace-pre-wrap [&_table]:w-full"
+                                    className={cn(
+                                        "typeset typeset-petal",
+                                        "wrap-anywhere [&_pre]:whitespace-pre-wrap [&_table]:w-full",
+                                    )}
                                     onClick={openLink}
                                     dangerouslySetInnerHTML={{ __html: licenseHtml }}
                                 />
